@@ -45,6 +45,11 @@ for (nm in names(live)) {
   if (!file.exists(p)) stop("Fichier de donnees introuvable : ", nm)
   file.copy(p, file.path(stage, "data", nm), overwrite = TRUE)
 }
+# Date de derniere mise a jour = date du dernier commit des exports du pipeline (hub_export ; change a chaque execution), sinon aujourd'hui. Lue par le tableau de bord.
+upd <- suppressWarnings(tryCatch(system2("git", c("-C", shQuote(root), "log", "-1", "--format=%cs", "--", "hub_export"), stdout = TRUE, stderr = FALSE), error = function(e) character(0)))
+upd <- if (length(upd) && grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", upd[1])) upd[1] else format(Sys.Date(), "%Y-%m-%d")
+writeLines(upd, file.path(stage, "data", "last_update.txt"))
+cat("Date de mise a jour des donnees :", upd, "\n")
 for (f in list.files(file.path(stage, "data"), pattern = "\\.csv$", full.names = TRUE)) {
   d <- read_csv(f, col_types = cols(.default = col_character()), na = character(), progress = FALSE)
   for (col in intersect(c("first_author", "last_author"), names(d))) d[[col]] <- ifelse(nzchar(d[[col]]), "(hidden)", "")

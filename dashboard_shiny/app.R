@@ -29,7 +29,10 @@ bt$ratio <- suppressWarnings(as.numeric(bt$ratio)); bt$horizon_days <- suppressW
 btE <- bt %>% filter(status == "evalue")
 cov <- rd("convergence_coverage.csv"); prisma <- rd("prisma_flow.csv")
 geo <- tryCatch(sf::st_read(file.path(app_dir, "data", "africa.geojson"), quiet = TRUE), error = function(e) NULL)
-data_stamp <- tryCatch(format(max(file.mtime(list.files(file.path(app_dir, "data"), full.names = TRUE))), "%Y-%m-%d %H:%M"), error = function(e) "?")
+upd_date <- tryCatch({ x <- trimws(readLines(file.path(app_dir, "data", "last_update.txt"), warn = FALSE, n = 1)); if (grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", x)) as.Date(x) else as.Date(NA) }, error = function(e) as.Date(NA))
+if (is.na(upd_date)) upd_date <- tryCatch(as.Date(max(file.mtime(list.files(file.path(app_dir, "data"), full.names = TRUE)))), error = function(e) Sys.Date())
+data_stamp <- format(upd_date, "%Y-%m-%d")
+upd_txt <- paste(as.integer(format(upd_date, "%d")), month.abb[as.integer(format(upd_date, "%m"))], format(upd_date, "%Y"))   # ex. 29 Nov 2026 (sans dependre de la locale)
 
 rcc_colors <- c(Northern = "#E3A008", Western = "#0F9D58", Central = "#8E44AD", Eastern = "#0072B2", Southern = "#B3261E")   # palette identique a PREIS Polio
 VCOL <- c("confirmee" = "#1A5632", "partiellement confirmee" = "#F0B323", "infirmee" = "#C0392B")
@@ -46,9 +49,45 @@ expl <- function(d) {
   d %>% mutate(country1 = strsplit(countries_name, ";")) %>% unnest(country1) %>% mutate(country1 = trimws(country1)) %>% filter(country1 != "")
 }
 th <- theme_minimal(base_size = 13)
+year_default <- c(max(min(reg$year, na.rm = TRUE), 2015L), max(reg$year, na.rm = TRUE))
+preis_css <- "
+.skin-blue .main-header .logo{height:64px!important;line-height:64px!important;background:#0F2E1B!important;font-weight:800;font-size:17px;letter-spacing:.2px;}
+.skin-blue .main-header .logo:hover{background:#0F2E1B!important;}
+.skin-blue .main-header .navbar{min-height:64px!important;background:linear-gradient(90deg,#1A5632 0%,#14442A 55%,#0F2E1B 100%)!important;border-bottom:3px solid #F0B323;}
+.skin-blue .main-header .navbar .sidebar-toggle{height:64px;line-height:34px;}
+.skin-blue .main-sidebar{padding-top:64px!important;background:#0F2E1B!important;}
+.skin-blue .sidebar-menu>li>a{color:#E3EDE6;padding:9px 15px;font-size:13.5px;}
+.skin-blue .sidebar-menu>li.active>a,.skin-blue .sidebar-menu>li:hover>a{background:#1A5632!important;color:#FFFFFF;border-left-color:#F0B323!important;}
+.content-wrapper,.right-side{background:#F3F6F4!important;}
+.skin-blue .main-header .navbar .preis-permanent-title{position:absolute!important;top:0;left:50%;float:none!important;transform:translateX(-50%);width:calc(100% - 150px);max-width:1000px;height:64px;margin:0;padding:0 10px;pointer-events:none;}
+.preis-title-wrap{height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;}
+.preis-main-title{color:#FFFFFF;font-size:19px;font-weight:800;white-space:nowrap;}
+.preis-subtitle{color:#E8F0EA;font-size:12.5px;margin-top:5px;white-space:nowrap;}
+.preis-pill{display:inline-block;margin-left:10px;padding:1px 8px;border-radius:3px;background:#FFF3CD;color:#664D03;font-weight:700;font-size:11.5px;}
+.preis-upd{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:3px;background:#F0B323;color:#0F2E1B;font-weight:700;font-size:11.5px;}
+@media (max-width:1280px){.preis-main-title{font-size:16px;}.preis-subtitle{font-size:11px;}}
+@media (max-width:1000px){.preis-subtitle{display:none;}.preis-main-title{font-size:13px;white-space:normal;}}
+.no-tr .shiny-options-group{margin-left:0!important;}
+.no-tr .radio-inline{margin:2px 4px 2px 0!important;padding:3px 10px!important;border:1px solid #3B7A56;border-radius:14px;font-size:12px;line-height:1.3;color:#E3EDE6!important;cursor:pointer;position:relative;}
+@supports selector(:has(*)){.no-tr .radio-inline input[type=radio]{position:absolute;opacity:0;pointer-events:none;margin:0!important;}.no-tr .radio-inline:has(input:checked){background:#F0B323;border-color:#F0B323;color:#0F2E1B!important;font-weight:700;}}
+.box{border-radius:6px;box-shadow:0 1px 3px rgba(15,46,27,.12);}
+.box.box-solid>.box-header .box-title{font-weight:700;font-size:15px;}
+.small-box{border-radius:8px;}
+.small-box h3{font-weight:800;}
+#map_af{min-height:620px;border-radius:10px;border:1px solid #cfd8d3;}
+.leaflet-container{font-family:inherit;}
+"
 
 ui <- dashboardPage(title = "PREIS-Modeling", skin = "blue",
-  dashboardHeader(title = tags$span(style = "font-weight:700;font-size:15px;", "PREIS-Modeling")),
+  dashboardHeader(
+    title = tags$span(class = "no-tr", "PREIS-Modeling"),
+    tags$li(class = "dropdown preis-permanent-title",
+      tags$div(class = "preis-title-wrap",
+        tags$div(class = "no-tr preis-main-title", "Pan-African Real-time Epidemiological Intelligence System"),
+        tags$div(class = "preis-subtitle",
+          tags$span("Predictive modelling studies in Africa"),
+          tags$span(class = "preis-pill", "Research prototype, not validated by humans"),
+          tags$span(class = "preis-upd", tags$span("Last updated"), tags$span(class = "no-tr", paste0(": ", upd_txt))))))),
   dashboardSidebar(
     sidebarMenu(
       menuItem("Overview", tabName = "ov", icon = icon("chart-line")),
@@ -66,18 +105,19 @@ ui <- dashboardPage(title = "PREIS-Modeling", skin = "blue",
     br(),
     tags$style(HTML(".main-header .logo,.main-header .navbar{background:#1A5632!important;} .main-header .logo:hover{background:#14442A!important;} .main-header .navbar .sidebar-toggle:hover{background:#14442A!important;} .skin-blue .sidebar-menu>li.active>a,.skin-blue .sidebar-menu>li:hover>a{border-left-color:#F0B323!important;} .box.box-primary{border-top-color:#1A5632!important;} .bg-green,.small-box.bg-green{background-color:#1A5632!important;} .bg-yellow,.small-box.bg-yellow{background-color:#F0B323!important;color:#0F2E1B!important;} .box.box-solid.box-primary>.box-header,.box.box-solid.box-success>.box-header{background:#1A5632!important;} .box.box-solid.box-info>.box-header{background:#0F2E1B!important;} .box.box-solid.box-warning>.box-header{background:#F0B323!important;color:#0F2E1B!important;} .content-wrapper a:not(.btn){color:#1A5632;} .btn-default{border-color:#1A5632;color:#1A5632;} .skin-blue .sidebar-menu>li.active>a{background:#0F2E1B!important;}  .nav-tabs-custom>.nav-tabs>li.active{border-top-color:#1A5632!important;} .no-tr label{color:#ddd;font-weight:600;} .no-tr .shiny-options-group{margin-left:10px;} #lang-draft{padding:0 2px 6px 2px;font-size:11px;color:#f0ad4e;} html[lang='ar'] .content-wrapper{direction:rtl;} #map_af{border-radius:8px;border:1px solid #cfd8d3;}")),
     tags$div(class = "no-tr", style = "padding:0 10px;",
-      radioButtons("ui_lang", label = NULL, selected = "fr", choices = c("English" = "en", "Fran\u00e7ais" = "fr", "Portugu\u00eas" = "pt", "Espa\u00f1ol" = "es", "\u0627\u0644\u0639\u0631\u0628\u064a\u0629" = "ar", "Kiswahili" = "sw")),
+      radioButtons("ui_lang", label = NULL, selected = "en", inline = TRUE, choices = c("English" = "en", "Fran\u00e7ais" = "fr", "Portugu\u00eas" = "pt", "Espa\u00f1ol" = "es", "\u0627\u0644\u0639\u0631\u0628\u064a\u0629" = "ar", "Kiswahili" = "sw")),
       tags$div(id = "lang-draft")),
     tags$div(style = "padding:0 10px;font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;", "Filters"),
-    sliderInput("f_year", "Year", min = min(reg$year, na.rm = TRUE), max = max(reg$year, na.rm = TRUE), value = c(max(min(reg$year, na.rm = TRUE), 2015L), max(reg$year, na.rm = TRUE)), sep = ""),
+    sliderInput("f_year", "Year", min = min(reg$year, na.rm = TRUE), max = max(reg$year, na.rm = TRUE), value = year_default, sep = ""),
     selectInput("f_path", "Disease", cho(reg$pathogen_v2), "All"),
     selectInput("f_tier", "Evidence level", cho(reg$evidence_tier), "All"),
     selectInput("f_rcc", "RCC", cho(ref$rcc), "All"),
     selectInput("f_ctry", "Country", cho(ref$country), "All"),
     selectInput("f_scope", "Geographic scope", cho(reg$geo_scope_v2), "All"),
-    checkboxInput("f_cand", "Include candidates to review", FALSE)),
+    checkboxInput("f_cand", "Include candidates to review", FALSE),
+    div(style = "padding:6px 15px 14px;", actionButton("reset_filters", "Reset filters", icon = icon("rotate-left"), width = "100%"))),
   dashboardBody(
-    tags$head(tags$script(src = "i18n.js")),
+    tags$head(tags$script(src = "i18n.js"), tags$style(HTML(preis_css))),
     tabItems(
       tabItem("ov",
         fluidRow(valueBoxOutput("k1", 3), valueBoxOutput("k2", 3), valueBoxOutput("k3", 3), valueBoxOutput("k4", 3)),
@@ -89,7 +129,7 @@ ui <- dashboardPage(title = "PREIS-Modeling", skin = "blue",
       tabItem("inv", fluidRow(box(width = 12, status = "primary", solidHeader = TRUE, title = "Inventory of retained studies", DTOutput("t_inv"))), tags$p(style = "color:#555", NOTE_DATA)),
       tabItem("map",
         fluidRow(box(width = 12, status = "danger", solidHeader = TRUE, title = "Number of studies per country (African countries)",
-          checkboxInput("show_names", "Show country names", TRUE), leafletOutput("map_af", height = "calc(100vh - 230px)"))),
+          checkboxInput("show_names", "Show country names", FALSE), leafletOutput("map_af", height = "calc(100vh - 170px)"))),
         fluidRow(box(width = 6, status = "danger", solidHeader = TRUE, title = "Studies by RCC", plotOutput("p_rcc", height = 320)),
                  box(width = 6, status = "danger", solidHeader = TRUE, title = "Top countries", plotOutput("p_ctry", height = 320)))),
       tabItem("pred",
@@ -171,12 +211,23 @@ server <- function(input, output, session) {
     p <- ggplot(d, aes(reorder(.data[[col]], n), n)) + geom_col(fill = fill) + labs(x = NULL, y = NULL) + th
     if (flip) p + coord_flip() else p
   }
+  observeEvent(input$reset_filters, {
+    updateSliderInput(session, "f_year", value = year_default)
+    for (id in c("f_path", "f_tier", "f_rcc", "f_ctry", "f_scope")) updateSelectInput(session, id, selected = "All")
+    updateCheckboxInput(session, "f_cand", value = FALSE)
+  })
   output$k1 <- renderValueBox(valueBox(nrow(fd()), "Studies retained", icon = icon("book"), color = "green"))
   output$k2 <- renderValueBox(valueBox(sum(fd()$evidence_tier %in% c("T3", "T4")), "Evidence T3 or higher", icon = icon("check"), color = "olive"))
   output$k3 <- renderValueBox(valueBox(n_distinct(expl(fd())$country1), "Countries covered", icon = icon("flag"), color = "yellow"))
   output$k4 <- renderValueBox(valueBox(n_distinct(fd()$pathogen_v2[nzchar(fd()$pathogen_v2)]), "Diseases covered", icon = icon("virus"), color = "orange"))
   output$p_path <- renderPlot(bar(fd(), "pathogen_v2"))
-  output$p_tier <- renderPlot(bar(fd(), "evidence_tier", "#263238", flip = FALSE))
+  output$p_tier <- renderPlot({
+    d <- fd() %>% filter(evidence_tier %in% c("T0", "T1", "T2", "T3", "T4")) %>% count(evidence_tier); validate(need(nrow(d) > 0, "-"))
+    d$evidence_tier <- factor(d$evidence_tier, levels = c("T0", "T1", "T2", "T3", "T4"))
+    ggplot(d, aes(evidence_tier, n, fill = evidence_tier)) + geom_col() + geom_text(aes(label = n), vjust = -0.4, size = 4) +
+      scale_fill_manual(values = c(T0 = "#B8C0BE", T1 = "#95A5A6", T2 = "#F0B323", T3 = "#2E8B57", T4 = "#1A5632"), guide = "none") +
+      scale_y_continuous(expand = expansion(mult = c(0, 0.15))) + labs(x = NULL, y = NULL) + th
+  })
   output$p_year <- renderPlot({ d <- fd() %>% filter(!is.na(year)) %>% count(year); validate(need(nrow(d) > 0, "-")); ggplot(d, aes(factor(year), n)) + geom_col(fill = "#F0B323") + labs(x = NULL, y = NULL) + th })
   output$p_class <- renderPlot(bar(fd(), "model_class_v2", "#2980B9", 8))
 
@@ -188,8 +239,8 @@ server <- function(input, output, session) {
 
   cnt <- reactive({ expl(fd()) %>% count(country1, name = "n") })
   output$map_af <- renderLeaflet({
-    m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>% addProviderTiles(providers$OpenStreetMap) %>%
-      fitBounds(-25, -38, 60, 40) %>% setMaxBounds(-30, -40, 65, 42)
+    m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>% addProviderTiles(providers$CartoDB.Positron) %>%
+      fitBounds(-20, -36, 54, 38) %>% setMaxBounds(-30, -42, 66, 44)
     if (is.null(geo)) return(m)
     p <- geo
     cn <- cnt(); rr <- ref %>% select(country, rcc_ref = rcc) %>% distinct(country, .keep_all = TRUE)
@@ -199,14 +250,14 @@ server <- function(input, output, session) {
     df$n <- ifelse(is.na(df$n), 0L, as.integer(df$n))
     fill <- unname(rcc_colors[df$rcc_f]); fill[is.na(fill)] <- "#9AA0A6"
     pop <- paste0("<b>", df$tname, "</b><br/><b>RCC:</b> ", df$rcc_f, "<br/><b>Studies:</b> ", df$n)
-    m <- m %>% addPolygons(data = p, fillColor = fill, fillOpacity = 0.72, color = "#34495E", weight = 1, smoothFactor = 0.2, popup = pop, group = "RCC") %>%
+    m <- m %>% addPolygons(data = p, fillColor = fill, fillOpacity = 0.62, color = "#34495E", weight = 1, smoothFactor = 0.2, popup = pop, group = "RCC") %>%
       addLegend(position = "bottomleft", colors = unname(rcc_colors), labels = names(rcc_colors), title = "Africa CDC RCC", opacity = 0.9)
     pts <- df %>% filter(n > 0) %>% left_join(ref %>% select(country, lat, lon) %>% distinct(country, .keep_all = TRUE), by = c("tname" = "country")) %>% filter(!is.na(lat), !is.na(lon))
     if (nrow(pts) > 0) {
-      m <- m %>% addCircleMarkers(lng = pts$lon, lat = pts$lat, radius = pmin(26, pmax(8, 4 + 2.2 * sqrt(pts$n))), fillColor = "#263238", fillOpacity = 0.85, color = "#FFFFFF", weight = 1.5,
+      m <- m %>% addCircleMarkers(lng = pts$lon, lat = pts$lat, radius = pmin(21, pmax(9, 4 + 1.8 * sqrt(pts$n))), fillColor = "#FFFFFF", fillOpacity = 0.93, color = "#1A5632", weight = 2.5,
                                   popup = paste0("<b>", pts$tname, "</b><br/><b>Studies:</b> ", pts$n), label = paste0(pts$tname, ": ", pts$n), group = "Studies")
-      m <- m %>% addLabelOnlyMarkers(lng = pts$lon, lat = pts$lat, label = as.character(pts$n), labelOptions = labelOptions(noHide = TRUE, textOnly = TRUE, direction = "center", style = list("color" = "#FFFFFF", "font-size" = "10px", "font-weight" = "700")))
-      if (isTRUE(input$show_names)) m <- m %>% addLabelOnlyMarkers(lng = pts$lon, lat = pts$lat - 1.8, label = pts$tname, labelOptions = labelOptions(noHide = TRUE, textOnly = TRUE, direction = "center", style = list("color" = "#263238", "font-size" = "10px", "font-weight" = "600")))
+      m <- m %>% addLabelOnlyMarkers(lng = pts$lon, lat = pts$lat, label = as.character(pts$n), labelOptions = labelOptions(noHide = TRUE, textOnly = TRUE, direction = "center", style = list("color" = "#0F2E1B", "font-size" = "11px", "font-weight" = "800")))
+      if (isTRUE(input$show_names)) m <- m %>% addLabelOnlyMarkers(lng = pts$lon, lat = pts$lat - 1.8, label = pts$tname, labelOptions = labelOptions(noHide = TRUE, textOnly = TRUE, direction = "center", style = list("color" = "#0F2E1B", "font-size" = "10px", "font-weight" = "700", "text-shadow" = "0 0 3px #FFFFFF, 0 0 3px #FFFFFF, 0 0 3px #FFFFFF")))
     }
     m
   })
@@ -282,7 +333,7 @@ server <- function(input, output, session) {
     ggplot(d, aes(factor(year), n, fill = lead)) + geom_col(position = "fill") + scale_fill_manual(values = LCOL, name = NULL) + scale_y_continuous(labels = percent) + labs(x = NULL, y = NULL) + th + theme(legend.position = "bottom")
   })
   output$map_mod <- renderLeaflet({
-    m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>% addProviderTiles(providers$OpenStreetMap) %>% fitBounds(-25, -38, 60, 40) %>% setMaxBounds(-30, -40, 65, 42)
+    m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>% addProviderTiles(providers$CartoDB.Positron) %>% fitBounds(-20, -36, 54, 38) %>% setMaxBounds(-30, -42, 66, 44)
     iso <- fd()$author_countries_africa; iso <- unlist(strsplit(iso[nzchar(iso)], "[|;]")); iso <- trimws(iso); iso <- iso[nzchar(iso)]
     if (!length(iso)) return(m)
     cnt <- as.data.frame(table(iso), stringsAsFactors = FALSE); names(cnt) <- c("iso3", "n")
