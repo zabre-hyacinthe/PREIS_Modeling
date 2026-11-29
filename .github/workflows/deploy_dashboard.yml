@@ -1,0 +1,124 @@
+name: PREIS Modeling Dashboard Deploy
+
+# Redeploie le tableau de bord sur shinyapps.io :
+#   - apres chaque run reussi du pipeline quotidien, SEULEMENT si les donnees ont change (commit "data update" recent) ;
+#   - quand le code du tableau de bord change (app.R, www/, deploy_dashboard.R) ;
+#   - a la demande (Run workflow), pour forcer un deploiement.
+# Secrets requis dans le depot : SHINYAPPS_NAME, SHINYAPPS_TOKEN, SHINYAPPS_SECRET (shinyapps.io > Account > Tokens).
+# Sans eux, ce workflow echoue en rouge avec un message clair ; le pipeline des alertes n'est jamais bloque.
+on:
+  workflow_run:
+    workflows: ["PREIS Modeling Daily Pipeline"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - "dashboard_shiny/app.R"
+      - "dashboard_shiny/www/**"
+      - "dashboard_shiny/data/africa.geojson"
+      - "dashboard_shiny/data/country_ref.csv"
+      - "deploy_dashboard.R"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preis-modeling-dashboard-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      ALERT_FROM: ${{ secrets.ALERT_FROM }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 30
+
+      - name: Les donnees ont-elles change ?
+        id: chk
+        run: |
+          DEPLOY="true"
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            RECENT="$(git log -1 --since='20 hours ago' --format=%H -- hub_export/modeling_register.csv data/alerting/alert_candidates.csv data/derived data/backtest)"
+            if [ -z "$RECENT" ]; then DEPLOY="false"; echo "Aucun changement de donnees depuis 20 h : pas de redeploiement."; fi
+          fi
+          echo "deploy=$DEPLOY" >> "$GITHUB_OUTPUT"
+
+      - uses: r-lib/actions/setup-r@v2
+        if: steps.chk.outputs.deploy == 'true'
+        with:
+          use-public-rspm: true
+
+      - name: Dependances systeme
+        if: steps.chk.outputs.deploy == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev \
+            libgdal-dev libudunits2-dev libproj-dev libgeos-dev libfontconfig1-dev \
+            libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        if: steps.chk.outputs.deploy == 'true'
+        with:
+          packages: |
+            any::shiny
+            any::shinydashboard
+            any::dplyr
+            any::readr
+            any::tidyr
+            any::stringr
+            any::DT
+            any::ggplot2
+            any::leaflet
+            any::sf
+            any::htmltools
+            any::scales
+            any::rsconnect
+          cache: always
+
+      - name: Deployer sur shinyapps.io
+        if: steps.chk.outputs.deploy == 'true'
+        env:
+          SHINYAPPS_NAME: ${{ secrets.SHINYAPPS_NAME }}
+          SHINYAPPS_TOKEN: ${{ secrets.SHINYAPPS_TOKEN }}
+          SHINYAPPS_SECRET: ${{ secrets.SHINYAPPS_SECRET }}
+        run: |
+          if [ -z "$SHINYAPPS_TOKEN" ] || [ -z "$SHINYAPPS_SECRET" ]; then
+            echo "::error::Secrets SHINYAPPS_TOKEN / SHINYAPPS_SECRET manquants : rien n'a ete deploye."
+            exit 1
+          fi
+          # Le depot "RSPM" enregistre dans les paquets n'est pas lisible par shinyapps.io : on l'indique comme CRAN
+          Rscript --vanilla -e 'for (l in .libPaths()) for (f in Sys.glob(file.path(l, "*", "DESCRIPTION"))) { x <- readLines(f, warn = FALSE); y <- sub("^Repository: RSPM$", "Repository: CRAN", x); if (!identical(x, y)) writeLines(y, f) }'
+          Rscript deploy_dashboard.R modeling | tee deploy.log
+          grep -q DEPLOY_OK deploy.log
+
+      - name: Prevenir le proprietaire si le deploiement a echoue
+        if: ${{ failure() }}
+        env:
+          OWNER_EMAIL: ${{ secrets.PREIS_OWNER_EMAIL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import os, smtplib, ssl
+          from email.message import EmailMessage
+          to = os.environ.get("OWNER_EMAIL") or os.environ.get("ALERT_FROM")
+          user, pw = os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASS")
+          if not (to and user and pw):
+              print("::warning::Pas d'e-mail proprietaire ou de secret SMTP : avertissement NON envoye."); raise SystemExit(0)
+          m = EmailMessage()
+          m["Subject"] = "[PREIS-Modeling] WARNING: the dashboard deployment FAILED"
+          m["From"] = os.environ.get("ALERT_FROM") or user
+          m["To"] = to
+          m.set_content("The automatic deployment of the PREIS-Modeling dashboard failed.\nThe public dashboard still runs the previous version.\n\nDetails: " + os.environ["RUN_URL"] + "\n")
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context()) as s:
+              s.login(user, pw); s.send_message(m)
+          print("Warning e-mail sent.")
+          PY
