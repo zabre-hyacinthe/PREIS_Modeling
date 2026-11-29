@@ -117,7 +117,7 @@ ui <- dashboardPage(title = "PREIS-Modeling", skin = "blue",
     checkboxInput("f_cand", "Include candidates to review", FALSE),
     div(style = "padding:6px 15px 14px;", actionButton("reset_filters", "Reset filters", icon = icon("rotate-left"), width = "100%"))),
   dashboardBody(
-    tags$head(tags$script(src = "i18n.js"), tags$style(HTML(preis_css))),
+    tags$head(tags$script(src = "i18n.js"), tags$script(src = "audio_tour.js"), tags$style(HTML(preis_css))),
     tabItems(
       tabItem("ov",
         fluidRow(valueBoxOutput("k1", 3), valueBoxOutput("k2", 3), valueBoxOutput("k3", 3), valueBoxOutput("k4", 3)),
