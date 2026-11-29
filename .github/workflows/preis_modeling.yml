@@ -51,6 +51,8 @@ jobs:
         run: |
           python tests/test_rules.py
           python tests/test_fetch_parse.py
+          python tests/test_events.py
+          python tests/test_detect.py
 
       - name: Determiner mode et paliers
         id: mode

@@ -1,0 +1,84 @@
+name: PREIS Modeling Event Watch
+
+# SURVEILLANCE AUTOMATIQUE des epidemies declarees en Afrique (source : OMS Disease Outbreak News, API publique) toutes les 3 heures.
+# Un DON concernant un pays africain et une maladie du registre cree l'evenement (data/events/events.csv) puis envoie le "kit de reponse"
+# (modelisations specifiques) a Africa CDC, aux RCC, aux ministeres concernes et aux partenaires de la riposte.
+# Variables de depot (Settings > Secrets and variables > Actions > Variables) :
+#   PREIS_EVENTS_AUTOVALIDATE = true  -> les declarations officielles OMS sont validees automatiquement (validated_by = AUTO:WHO-DON) ; sinon l'evenement attend un humain
+#   PREIS_EVENTS_LIVE         = true  -> envoi REEL ; sinon simulation (apercus seulement). Destinataires UNIQUEMENT dans le secret ALERT_RECIPIENTS_CSV.
+on:
+  schedule:
+    - cron: "15 */3 * * *"
+  push:
+    paths:
+      - "data/events/events.csv"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Simulation (true) ou envoi reel (false, exige PREIS_EVENTS_LIVE=true)"
+        default: "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preis-modeling
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      ALERT_FROM: ${{ secrets.ALERT_FROM }}
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: "465"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer pandas
+        run: pip install -r requirements.txt
+
+      - name: Tests (alertes evenementielles, surveillance)
+        run: |
+          python tests/test_events.py
+          python tests/test_detect.py
+
+      - name: Surveiller les declarations (OMS DON)
+        env:
+          PREIS_EVENTS_AUTOVALIDATE: ${{ vars.PREIS_EVENTS_AUTOVALIDATE }}
+        run: |
+          set -o pipefail
+          python tracker/detect_events.py | tee "$RUNNER_TEMP/detect.log"
+          { echo "### PREIS-Modeling - surveillance des epidemies - $(date -u +%FT%TZ)"; echo '```'; cat "$RUNNER_TEMP/detect.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Charger les destinataires reels (secret)
+        env:
+          RECIP: ${{ secrets.ALERT_RECIPIENTS_CSV }}
+        run: |
+          if [ -n "$RECIP" ]; then
+            echo "$RECIP" | grep -oE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]+' | sort -u | while read -r m; do echo "::add-mask::$m"; done
+            printf '%s\n' "$RECIP" > "$RUNNER_TEMP/recipients.csv"; echo "PREIS_RECIPIENTS_PATH=$RUNNER_TEMP/recipients.csv" >> "$GITHUB_ENV"
+          fi
+
+      - name: Envoi des kits de reponse (ou simulation)
+        env:
+          PREIS_DRY_RUN: ${{ (vars.PREIS_EVENTS_LIVE == 'true' && github.event.inputs.dry_run != 'true') && 'false' || 'true' }}
+          PREIS_EVENTS_LIVE: ${{ vars.PREIS_EVENTS_LIVE }}
+          PREIS_DASHBOARD_URL: ${{ vars.PREIS_DASHBOARD_URL || 'https://zrhyacinthepreis26.shinyapps.io/modeling/' }}
+        run: |
+          set -o pipefail
+          python tracker/event_alerts.py --run | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier l'etat (evenements, journal, DON vus)
+        run: |
+          git config user.name "preis-modeling-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -f data/events
+          [ -f data/outputs/alerting/event_log.csv ] && git add -f data/outputs/alerting/event_log.csv || true
+          git diff --cached --quiet || git commit -m "event watch $(date -u +%FT%TZ)"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"

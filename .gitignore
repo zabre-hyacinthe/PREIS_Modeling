@@ -19,3 +19,6 @@ config/*.bak*
 # livrables prives (manuscrit non soumis, presentations Africa CDC): sauvegardes locales
 manuscript/
 presentation/
+
+data/outputs/alerting/events/
+data/outputs/alerting/preview_*/
