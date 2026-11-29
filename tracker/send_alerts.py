@@ -76,6 +76,28 @@ def card(r):
         html.escape(r.model_class), r.evidence_tier, TIER_FR.get(r.evidence_tier, ""), html.escape(r.signal_detail))
 
 
+# ---------------------------------------------------------------- Mise en page commune (plafond, date, audiences, lien tableau de bord) ----------------------------------------------------------------
+MAX_CARDS = max(1, int(os.environ.get("PREIS_MAX_CARDS", "15") or 15))   # Gmail coupe les messages > ~102 Ko : on liste les N premieres alertes, le reste est dans le tableau de bord
+AUD_EN = {"africa_cdc": "Africa CDC", "moh": "Ministry of Health", "rcc": "Regional Coordination Centre", "partner": "Partner", "analyst": "Analyst"}
+AUD_FR = {"africa_cdc": "Africa CDC", "moh": "Ministère de la Santé", "rcc": "Centre de coordination régional", "partner": "Partenaire", "analyst": "Analyste"}
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+
+def date_long(today, lang):
+    try:
+        d = dt.date.fromisoformat(today)
+    except Exception:
+        return today
+    return ("%d %s %d" % (d.day, MONTHS_FR[d.month - 1], d.year)) if lang == "fr" else ("%d %s %d" % (d.day, MONTHS_EN[d.month - 1], d.year))
+
+
+def dash_url():
+    u = os.environ.get("PREIS_DASHBOARD_URL", "").strip()
+    return u if u.startswith("http") else ""
+
+
+
 def build_message_fr(N, p, today, contact):
     n_hi = int((N.priority_level == "high").sum())
     paths = ", ".join(list(dict.fromkeys(N.pathogen))[:3])
@@ -84,18 +106,29 @@ def build_message_fr(N, p, today, contact):
     scope = []
     if p["countries"]: scope.append("pays : " + ", ".join(p["countries"]))
     if p["pathogens"]: scope.append("maladies : " + ", ".join(p["pathogens"]))
-    crit = "Vos critères : audience %s, niveau minimum %s%s." % (p["audience"], LVL_FR.get(p["min_level"], p["min_level"]).lower(), (", " + "; ".join(scope)) if scope else "")
-    body = ("<div style='font-family:Arial,sans-serif;max-width:680px'><h3 style='margin:0 0 6px'>PREIS-Modeling — nouvelles publications de modélisation (Afrique)</h3>"
-            "<div style='font-size:12px;color:#555'>%s</div><p style='font-size:14px'>%s Voici ce que le suivi a repéré pour vous :</p>" % (today, who)
-            + "".join(card(r) for r in N.itertuples()) +
+    crit = "Vos critères : audience %s, niveau minimum %s%s." % (AUD_FR.get(p["audience"], p["audience"]), LVL_FR.get(p["min_level"], p["min_level"]).lower(), (", " + "; ".join(scope)) if scope else "")
+    dash = dash_url()
+    shown = N.head(MAX_CARDS); extra = len(N) - len(shown)
+    btn = ("<p style='margin:14px 0 4px'><a href='" + html.escape(dash) + "' style='background:#1A5632;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:5px;font-weight:bold;font-size:14px;display:inline-block'>Ouvrir le tableau de bord PREIS-Modeling</a></p>") if dash else ""
+    more = ("<p style='font-size:13px;color:#333;margin:6px 0'><b>+ %d autre(s) publication(s)</b> non listée(s) ici%s.</p>" % (
+        extra, (" : <a href='" + html.escape(dash) + "'>voir la liste complète dans le tableau de bord</a>") if dash else "")) if extra > 0 else ""
+    pre = "%d nouvelle(s) publication(s) de modélisation%s. Liste complète dans le tableau de bord." % (len(N), (" dont %d priorité haute" % n_hi) if n_hi else "")
+    foot_dash = ("<br>Tableau de bord : <a href='" + html.escape(dash) + "'>" + html.escape(dash) + "</a>") if dash else ""
+    lead = ("Voici ce que le suivi a repéré pour vous : <b>%d nouvelle(s) publication(s)</b>%s." % (len(N), (", dont <b>%d à priorité haute</b>" % n_hi) if n_hi else "")) + \
+           ((" Les %d plus prioritaires sont listées ci-dessous." % len(shown)) if extra > 0 else "")
+    body = ("<div style='display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;color:#fff'>" + html.escape(pre) + "</div>"
+            "<div style='font-family:Arial,sans-serif;max-width:680px'><h3 style='margin:0 0 6px'>PREIS-Modeling — nouvelles publications de modélisation (Afrique)</h3>"
+            "<div style='font-size:12px;color:#555'>" + date_long(today, "fr") + "</div>"
+            "<p style='font-size:14px;margin:8px 0 2px'>" + who + "</p><p style='font-size:14px;margin:0 0 4px'>" + lead + "</p>" + btn
+            + "".join(card(r) for r in shown.itertuples()) + more +
             "<div style='border-top:1px solid #ddd;margin-top:14px;padding-top:8px;font-size:12px;color:#555;line-height:1.5'>"
             "<b>À lire avant d'agir.</b> Chaque ligne est une <b>publication</b>, pas un foyer épidémique ni une recommandation. "
             "La classification est faite par règles lisibles, <b>non validée par des humains</b> ; le degré de preuve est lu sur le résumé. "
-            "Une prédiction isolée ne vaut pas une prédiction confirmée par plusieurs groupes ni par les observations.<br>%s<br>"
-            "Pour modifier vos critères ou vous désabonner, répondez à ce message%s. Africa CDC · PREIS.</div></div>" % (
-                html.escape(crit), (" ou écrivez à " + html.escape(contact)) if contact else ""))
-    lines = ["PREIS-Modeling — %s" % today, ""] + ["- [%s] %s | %s | preuve %s | %s" % (LVL_FR.get(r.priority_level, ""), r.pathogen, r.title, r.evidence_tier, r.url) for r in N.itertuples()] + \
-            ["", "Chaque ligne est une publication, pas un foyer ni une recommandation. Classification non validée par des humains.", crit]
+            "Une prédiction isolée ne vaut pas une prédiction confirmée par plusieurs groupes ni par les observations.<br>" + html.escape(crit) + "<br>"
+            "Pour modifier vos critères ou vous désabonner, répondez à ce message" + ((" ou écrivez à " + html.escape(contact)) if contact else "") + ". Africa CDC · PREIS." + foot_dash + "</div></div>")
+    lines = ["PREIS-Modeling — %s" % date_long(today, "fr"), ""] + ["- [%s] %s | %s | preuve %s | %s" % (LVL_FR.get(r.priority_level, ""), r.pathogen, r.title, r.evidence_tier, r.url) for r in shown.itertuples()] + \
+            (["", "+ %d autre(s) publication(s) dans le tableau de bord." % extra] if extra > 0 else []) + \
+            ["", "Chaque ligne est une publication, pas un foyer ni une recommandation. Classification non validée par des humains.", crit] + (["Tableau de bord : " + dash] if dash else [])
     return subject, body, "\n".join(lines)
 
 # ---------------------------------------------------------------- English (default) email ----------------------------------------------------------------
@@ -167,26 +200,35 @@ def build_message_en(N, p, today, contact):
     scope = []
     if p["countries"]: scope.append("countries: " + ", ".join(p["countries"]))
     if p["pathogens"]: scope.append("diseases: " + ", ".join(p["pathogens"]))
-    crit = "Your settings: audience %s, minimum level %s%s." % (p["audience"], LVL_EN.get(p["min_level"], p["min_level"]).lower(), (", " + "; ".join(scope)) if scope else "")
-    dash = os.environ.get("PREIS_DASHBOARD_URL", "").strip()
-    btn = ("<p style='margin:16px 0 4px'><a href='%s' style='background:%s;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:5px;font-weight:bold;font-size:14px;display:inline-block'>Open the PREIS-Modeling dashboard</a></p>" % (html.escape(dash), GREEN)) if dash.startswith("http") else ""
-    body = ("<div style='background:#F3F6F4;padding:16px 0;font-family:Arial,Helvetica,sans-serif'><table role='presentation' width='100%%' cellpadding='0' cellspacing='0'><tr><td align='center'>"
-            "<table role='presentation' width='640' cellpadding='0' cellspacing='0' style='max-width:640px;width:100%%'>"
-            "<tr><td style='background:%s;padding:16px 18px;border-bottom:4px solid %s;border-radius:6px 6px 0 0'>"
+    crit = "Your settings: audience %s, minimum level %s%s." % (AUD_EN.get(p["audience"], p["audience"]), LVL_EN.get(p["min_level"], p["min_level"]).lower(), (", " + "; ".join(scope)) if scope else "")
+    dash = dash_url()
+    shown = N.head(MAX_CARDS); extra = len(N) - len(shown)
+    plural = "" if len(N) == 1 else "s"
+    btn = ("<p style='margin:16px 0 4px'><a href='" + html.escape(dash) + "' style='background:" + GREEN + ";color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:5px;font-weight:bold;font-size:14px;display:inline-block'>Open the PREIS-Modeling dashboard</a></p>") if dash else ""
+    more = ("<tr><td style='padding:0 0 12px 0;font-size:13px;color:#33413A'><b>+ %d more publication%s</b> not listed here%s.</td></tr>" % (
+        extra, "" if extra == 1 else "s", (": <a href='" + html.escape(dash) + "' style='color:" + GREEN + "'>see the full list in the dashboard</a>") if dash else "")) if extra > 0 else ""
+    pre = "%d new modelling publication%s%s. Full list in the dashboard." % (len(N), plural, (", %d high priority" % n_hi) if n_hi else "")
+    foot_dash = ("<br>Dashboard: <a href='" + html.escape(dash) + "' style='color:" + GREEN + "'>" + html.escape(dash) + "</a>") if dash else ""
+    lead = "Here is what the tracker flagged for you: <b>%d new publication%s</b>%s." % (len(N), plural, (", of which <b>%d high priority</b>" % n_hi) if n_hi else "") + \
+           ((" The %d highest-priority items are listed below." % len(shown)) if extra > 0 else "")
+    body = ("<div style='display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;color:#F3F6F4'>" + html.escape(pre) + "</div>"
+            "<div style='background:#F3F6F4;padding:16px 0;font-family:Arial,Helvetica,sans-serif'><table role='presentation' width='100%' cellpadding='0' cellspacing='0'><tr><td align='center'>"
+            "<table role='presentation' width='640' cellpadding='0' cellspacing='0' style='max-width:640px;width:100%'>"
+            "<tr><td style='background:" + GREEN + ";padding:16px 18px;border-bottom:4px solid " + GOLD + ";border-radius:6px 6px 0 0'>"
             "<div style='color:#FFFFFF;font-size:19px;font-weight:bold'>PREIS-Modeling</div>"
             "<div style='color:#DCEBE1;font-size:12px;margin-top:2px'>Pan-African Real-time Epidemiological Intelligence System &middot; Africa CDC</div></td></tr>"
             "<tr><td style='background:#FFFFFF;padding:16px 18px'>"
-            "<div style='font-size:12px;color:#6B7A72'>%s</div>"
-            "<p style='font-size:14px;color:%s;margin:8px 0 4px'>%s here is what the tracker flagged for you: <b>%d new publication%s</b>%s.</p>%s"
-            "<table role='presentation' width='100%%' cellpadding='0' cellspacing='0' style='margin-top:12px'>%s</table>"
+            "<div style='font-size:12px;color:#6B7A72'>" + date_long(today, "en") + "</div>"
+            "<p style='font-size:14px;color:" + INK + ";margin:8px 0 2px'>" + who + "</p>"
+            "<p style='font-size:14px;color:" + INK + ";margin:0 0 4px'>" + lead + "</p>" + btn +
+            "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='margin-top:12px'>" + "".join(card_en(r) for r in shown.itertuples()) + more + "</table>"
             "<div style='border-top:1px solid #E1E7E3;margin-top:6px;padding-top:10px;font-size:12px;color:#5F6B66;line-height:1.55'>"
             "<b>Read before acting.</b> Each item is a <b>publication</b>, not an outbreak and not a recommendation. Classification is rule-based and "
-            "<b>not yet validated by humans</b>; the evidence level is read from the abstract. A single prediction is not worth a prediction confirmed by several independent groups or by observed data.<br>%s<br>"
-            "To change your settings or unsubscribe, reply to this message%s. Africa CDC &middot; PREIS.</div></td></tr></table></td></tr></table></div>") % (
-        GREEN, GOLD, today, INK, who, len(N), "" if len(N) == 1 else "s", (", of which <b>%d high priority</b>" % n_hi) if n_hi else "", btn,
-        "".join(card_en(r) for r in N.itertuples()), html.escape(crit), (" or write to " + html.escape(contact)) if contact else "")
-    lines = ["PREIS-Modeling - %s" % today, ""] + ["- [%s] %s | %s | evidence %s | %s" % (LVL_EN.get(r.priority_level, ""), _en(PATH_EN, r.pathogen), r.title, r.evidence_tier, r.url) for r in N.itertuples()] + \
-            ["", "Each item is a publication, not an outbreak or a recommendation. Rule-based classification, not validated by humans.", crit] + (["Dashboard: " + dash] if dash.startswith("http") else [])
+            "<b>not yet validated by humans</b>; the evidence level is read from the abstract. A single prediction is not worth a prediction confirmed by several independent groups or by observed data.<br>" + html.escape(crit) + "<br>"
+            "To change your settings or unsubscribe, reply to this message" + ((" or write to " + html.escape(contact)) if contact else "") + ". Africa CDC &middot; PREIS." + foot_dash + "</div></td></tr></table></td></tr></table></div>")
+    lines = ["PREIS-Modeling - %s" % date_long(today, "en"), ""] + ["- [%s] %s | %s | evidence %s | %s" % (LVL_EN.get(r.priority_level, ""), _en(PATH_EN, r.pathogen), r.title, r.evidence_tier, r.url) for r in shown.itertuples()] + \
+            (["", "+ %d more publication%s in the dashboard." % (extra, "" if extra == 1 else "s")] if extra > 0 else []) + \
+            ["", "Each item is a publication, not an outbreak or a recommendation. Rule-based classification, not validated by humans.", crit] + (["Dashboard: " + dash] if dash else [])
     return subject, body, "\n".join(lines)
 
 

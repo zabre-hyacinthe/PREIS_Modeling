@@ -27,3 +27,17 @@ print("routing tests ok")
 # anglais par defaut (27/11/2026)
 assert "Read before acting" in body and "Priorité" not in body and "Pourquoi" not in body, "email non anglais"
 print("english email OK")
+
+# lien du tableau de bord, plafond de cartes, date lisible, audience lisible (29/11/2026)
+import os
+os.environ["PREIS_DASHBOARD_URL"] = "https://zrhyacinthepreis26.shinyapps.io/modeling/"
+big = pd.concat([N] * 30, ignore_index=True) if "pd" in globals() else None
+if big is not None:
+    for lang in ("en", "fr"):
+        pr = dict(cdc, lang=lang)
+        s2, b2, t2 = S.build_message(big, pr, "2026-11-29", "")
+        assert "zrhyacinthepreis26.shinyapps.io/modeling/" in b2 and "zrhyacinthepreis26.shinyapps.io/modeling/" in t2, "lien tableau de bord absent (%s)" % lang
+        assert b2.count("border-left") <= S.MAX_CARDS + 1, "plafond de cartes non respecte (%s)" % lang
+        assert len(b2) < 100000, "e-mail trop lourd pour Gmail (%s)" % lang
+        assert "2026-11-29" not in b2 and "africa_cdc" not in b2, "date ou audience brute (%s)" % lang
+print("dashboard link / cap OK")
