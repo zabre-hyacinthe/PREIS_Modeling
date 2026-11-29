@@ -1,0 +1,11 @@
+{
+ "known_events": [
+  "EVT-2024-08-MPX-CONT",
+  "EVT-2024-09-MVD-RWA",
+  "EVT-2025-01-SVD-UGA",
+  "EVT-2026-05-BDBV-COD"
+ ],
+ "sent_rows": 0,
+ "notified": [],
+ "checked": "2026-11-29T10:28:14Z"
+}
