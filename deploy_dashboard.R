@@ -42,12 +42,18 @@ if (nzchar(Sys.getenv("SHINYAPPS_TOKEN")) && nzchar(Sys.getenv("SHINYAPPS_SECRET
   setAccountInfo(name = acct, token = Sys.getenv("SHINYAPPS_TOKEN"), secret = Sys.getenv("SHINYAPPS_SECRET"))
 }
 cat("Noms masques, aucune adresse. Deploiement vers l'application :", nm, "(compte", acct, ")\n")
+err <- NULL
 ok <- tryCatch({ deployApp(appDir = stage, appName = nm, appTitle = "PREIS-Modeling", account = acct, forceUpdate = TRUE, launch.browser = FALSE); TRUE },
-               error = function(e) { cat("\nECHEC :", conditionMessage(e), "\n"); FALSE })
+               error = function(e) { err <<- conditionMessage(e); cat("\nECHEC :", err, "\n"); FALSE })
 if (!ok) {
-  cat("\nVos applications actuelles sur shinyapps.io (limite du compte atteinte ?) :\n")
-  try(print(as.data.frame(applications(acct))[, c("name", "status", "url")], row.names = FALSE))
-  cat("\nSupprimez ou archivez une application inutile sur https://www.shinyapps.io/admin/#/applications/all puis relancez.\n")
+  # Le conseil sur la limite d'applications n'est affiche que si l'erreur la concerne vraiment
+  if (grepl("limit|maximum|quota|too many", err, ignore.case = TRUE)) {
+    cat("\nVos applications actuelles sur shinyapps.io (limite du compte atteinte ?) :\n")
+    try(print(as.data.frame(applications(acct))[, c("name", "status", "url")], row.names = FALSE))
+    cat("\nSupprimez ou archivez une application inutile sur https://www.shinyapps.io/admin/#/applications/all puis relancez.\n")
+  } else {
+    cat("\nCause : voir la ligne ECHEC ci-dessus (ce n'est pas la limite d'applications).\n")
+  }
   quit(status = 1)
 }
 cat("\nDEPLOY_OK\nLien : https://", acct, ".shinyapps.io/", nm, "/\n", sep = "")
