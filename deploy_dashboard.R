@@ -5,6 +5,27 @@
 # Les donnees du tableau de bord sont lues directement dans les sorties du pipeline (donc toujours a jour).
 # Les noms de premiers/derniers auteurs sont masques dans la copie deployee (visibilite des noms : decision en attente).
 suppressPackageStartupMessages({ library(readr); library(rsconnect) })
+# [29/11/2026] GitHub Actions : rsconnect peut laisser l'URL du depot vide, et shinyapps.io echoue alors
+# avec "Unsupported url scheme: CRAN/src/contrib/...". On impose l'URL de CRAN. Correctif identique a celui de
+# PREIS_AI_CLOUD/R/06b_deploy_retry.R (valide en production depuis le 4 nov. 2026). Sans effet sur le PC.
+if (identical(Sys.getenv("GITHUB_ACTIONS"), "true")) local({
+  depot_cran <- "https://cloud.r-project.org"
+  origine <- get("computePackageDependencies", envir = asNamespace("rsconnect"))
+  corrigee <- function(...) {
+    deps <- origine(...)
+    if (nrow(deps) == 0) return(deps)
+    avant <- paste(deps$Source, deps$Repository, sep = " | ")
+    cat("\n--- Sources des paquets avant correction ---\n"); print(table(avant, useNA = "ifany"))
+    vcs <- tolower(deps$Source) %in% c("github", "gitlab", "bitbucket")
+    a_fixer <- !is.na(deps$Source) & !vcs
+    deps$Source[a_fixer] <- "CRAN"
+    deps$Repository[a_fixer] <- depot_cran
+    cat("Paquets rattaches a", depot_cran, ":", sum(a_fixer), "sur", nrow(deps), "\n")
+    if (any(!a_fixer)) print(deps[!a_fixer, c("Package", "Version", "Source", "Repository")])
+    deps
+  }
+  utils::assignInNamespace("computePackageDependencies", corrigee, ns = "rsconnect")
+})
 root <- if (file.exists(file.path(getwd(), "dashboard_shiny", "app.R"))) normalizePath(getwd(), winslash = "/") else "D:/PREIS_MODEL_TRACKER"
 src <- file.path(root, "dashboard_shiny")
 stage <- file.path(tempdir(), "preis_modeling_app")
