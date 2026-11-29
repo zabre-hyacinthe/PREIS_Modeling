@@ -118,6 +118,7 @@ ui <- dashboardPage(title = "PREIS-Modeling", skin = "blue",
     div(style = "padding:6px 15px 14px;", actionButton("reset_filters", "Reset filters", icon = icon("rotate-left"), width = "100%"))),
   dashboardBody(
     tags$head(tags$script(src = "i18n.js"), tags$script(src = "audio_tour.js"), tags$style(HTML(preis_css))),
+    tags$div(style = "display:none", textOutput("at_stats")),
     tabItems(
       tabItem("ov",
         fluidRow(valueBoxOutput("k1", 3), valueBoxOutput("k2", 3), valueBoxOutput("k3", 3), valueBoxOutput("k4", 3)),
@@ -220,6 +221,12 @@ server <- function(input, output, session) {
   output$k2 <- renderValueBox(valueBox(sum(fd()$evidence_tier %in% c("T3", "T4")), "Evidence T3 or higher", icon = icon("check"), color = "olive"))
   output$k3 <- renderValueBox(valueBox(n_distinct(expl(fd())$country1), "Countries covered", icon = icon("flag"), color = "yellow"))
   output$k4 <- renderValueBox(valueBox(n_distinct(fd()$pathogen_v2[nzchar(fd()$pathogen_v2)]), "Diseases covered", icon = icon("virus"), color = "orange"))
+  # chiffres lus par la demo audio (calcules meme quand l'onglet Overview est masque)
+  output$at_stats <- renderText({
+    d <- fd(); e <- expl(d)
+    paste(nrow(d), sum(d$evidence_tier %in% c("T3", "T4")), n_distinct(e$country1), n_distinct(d$pathogen_v2[nzchar(d$pathogen_v2)]), sep = "|")
+  })
+  outputOptions(output, "at_stats", suspendWhenHidden = FALSE)
   output$p_path <- renderPlot(bar(fd(), "pathogen_v2"))
   output$p_tier <- renderPlot({
     d <- fd() %>% filter(evidence_tier %in% c("T0", "T1", "T2", "T3", "T4")) %>% count(evidence_tier); validate(need(nrow(d) > 0, "-"))

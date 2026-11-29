@@ -83,52 +83,80 @@ sw:['Karibu PREIS-Modeling, rejista ya tafiti za uundaji wa miundo ya kutabiri b
 'Uthibitisho wa kihistoria unalinganisha thamani zilizoonekana na zilizotabiriwa kwa Ebola Afrika Magharibi mwaka 2014 na 2015. Uwiano wa moja unamaanisha utabiri sahihi; chini ya moja ni makadirio ya juu kupita kiasi.',
 'Upakuaji hukuruhusu kuhamisha data ya dashibodi.',
 'Mbinu na mipaka inaeleza jinsi rejista inavyojengwa na kile ambacho bado haiwezi kusema. Tafadhali isome kabla ya kutumia matokeo. Hapa ndipo onyesho linapoishia.']};
-var cur=0,playing=false,paused=false,sess=0,box,cap,bar,btn;
+var FILT={
+en:{intro:'Filters applied: ',none:'No filter is applied. ',years:'years {a} to {b}',lab:['disease','evidence level','region','country','geographic scope'],cand:'including candidates to review',sep:', ',match:'{n} studies match, {t} with evidence T3 or higher, covering {c} countries and {d} diseases.'},
+fr:{intro:'Filtres appliqués : ',none:'Aucun filtre n’est appliqué. ',years:'années {a} à {b}',lab:['maladie','niveau de preuve','région','pays','portée géographique'],cand:'candidats à vérifier inclus',sep:', ',match:'{n} études correspondent, dont {t} avec une preuve T3 ou plus, couvrant {c} pays et {d} maladies.'},
+pt:{intro:'Filtros aplicados: ',none:'Nenhum filtro aplicado. ',years:'anos {a} a {b}',lab:['doença','nível de evidência','região','país','âmbito geográfico'],cand:'incluindo candidatos a rever',sep:', ',match:'{n} estudos correspondem, {t} com evidência T3 ou superior, abrangendo {c} países e {d} doenças.'},
+es:{intro:'Filtros aplicados: ',none:'No hay ningún filtro aplicado. ',years:'años {a} a {b}',lab:['enfermedad','nivel de evidencia','región','país','alcance geográfico'],cand:'incluidos candidatos por revisar',sep:', ',match:'{n} estudios coinciden, {t} con evidencia T3 o superior, que cubren {c} países y {d} enfermedades.'},
+ar:{intro:'المرشحات المطبقة: ',none:'لا يوجد مرشح مطبق. ',years:'السنوات من {a} إلى {b}',lab:['المرض','مستوى الأدلة','الإقليم','البلد','النطاق الجغرافي'],cand:'مع المرشحين للمراجعة',sep:'، ',match:'{n} دراسة مطابقة، منها {t} بمستوى أدلة T3 أو أعلى، تغطي {c} بلدًا و{d} مرضًا.'},
+sw:{intro:'Vichujio vilivyotumika: ',none:'Hakuna kichujio kilichotumika. ',years:'miaka {a} hadi {b}',lab:['ugonjwa','kiwango cha ushahidi','kanda','nchi','wigo wa kijiografia'],cand:'pamoja na wagombea wa kupitiwa',sep:', ',match:'Tafiti {n} zinalingana, {t} zikiwa na ushahidi T3 au zaidi, zinazohusu nchi {c} na magonjwa {d}.'}};
+var FIDS=['f_path','f_tier','f_rcc','f_ctry','f_scope'],FALL=['f_year','f_path','f_tier','f_rcc','f_ctry','f_scope','f_cand'];
+var cur=0,playing=false,paused=false,sess=0,box,cap,bar,btn,ft;
 function lang(){var c=document.querySelector('input[name=ui_lang]:checked');return (c&&S[c.value])?c.value:'en';}
-function nums(){var h=document.querySelectorAll('.small-box h3'),g=function(i){return h[i]?h[i].textContent.trim():'?';};return {a:g(0),b:g(1),c:g(2),d:g(3)};}
-function text(i){var n=nums();return S[lang()][i].replace(/\{(\w)\}/g,function(m,k){return n[k]||'?';});}
+function iv(id){try{return window.Shiny.shinyapp.$inputValues[id];}catch(e){return undefined;}}
+function nums(){var o=null;try{var v=window.Shiny.shinyapp.$values.at_stats;if(v){var p=String(v).split('|');if(p.length>=4)o={n:p[0],t:p[1],c:p[2],d:p[3]};}}catch(e){}
+  if(!o){var h=document.querySelectorAll('.small-box h3'),g=function(i){return h[i]?h[i].textContent.trim():'?';};o={n:g(0),t:g(1),c:g(2),d:g(3)};}
+  o.a=o.n;o.b=o.t;return o;}
+function fill(t,n){return t.replace(/\{(\w)\}/g,function(m,k){return n[k]==null?'?':n[k];});}
+function text(i){return fill(S[lang()][i],nums());}
+function selText(id){var v=iv(id);if(v==null||v==='All'||v==='')return null;var el=document.querySelector('#'+id+' ~ .selectize-control .item');return (el&&el.textContent.trim())||String(v);}
+function activeFilters(){var F=FILT[lang()],out=[];
+  try{var sl=window.jQuery('#f_year').data('ionRangeSlider'),y=iv('f_year');if(sl&&y&&y.length===2&&(y[0]!==sl.options.min||y[1]!==sl.options.max))out.push(fill(F.years,{a:y[0],b:y[1]}));}catch(e){}
+  FIDS.forEach(function(id,k){var t=selText(id);if(t)out.push(F.lab[k]+' '+t);});
+  if(iv('f_cand')===true)out.push(F.cand);
+  return out;}
+function leadSentence(force){var F=FILT[lang()],a=activeFilters();if(!a.length&&!force)return '';
+  return (a.length?F.intro+a.join(F.sep)+'. ':F.none)+fill(F.match,nums());}
 function voice(l){var vs=window.speechSynthesis.getVoices()||[],p=VOICE[l].slice(0,2),exact=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().replace('_','-')===VOICE[l].toLowerCase();});if(exact.length)return exact[0];var pre=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().slice(0,2)===p;});return pre[0]||null;}
 function goTab(i){var a=document.querySelector('.sidebar-menu a[data-value="'+TABS[i]+'"]');if(a)a.click();}
-function setCap(i){var l=lang(),t=text(i);cap.textContent=t;cap.dir=(l==='ar')?'rtl':'ltr';bar.textContent=(i+1)+' / '+TABS.length;}
-function labels(){var u=UI[lang()];btn.textContent='🔊 '+u.btn;box.querySelector('.at-play').textContent=(playing&&!paused)?u.pause:u.play;box.querySelector('.at-stop').textContent=u.stop;box.querySelector('.at-next').textContent=u.next;box.querySelector('.at-prev').textContent=u.prev;box.querySelector('.at-close').setAttribute('aria-label',u.close);}
-function say(i,my){
+function reserve(){var cw=document.querySelector('.content-wrapper');if(cw)cw.style.paddingBottom=(box&&!box.hidden)?(box.offsetHeight+6)+'px':'';}
+function setCap(i,lead){var l=lang();cap.textContent=((lead?lead+' ':'')+((lead&&i===0)?'':text(i))).trim();cap.dir=(l==='ar')?'rtl':'ltr';bar.textContent=(i+1)+' / '+TABS.length;reserve();}
+function labels(){var u=UI[lang()];btn.querySelector('.at-lbl').textContent=u.btn;btn.title=u.btn;btn.setAttribute('aria-label',u.btn);box.querySelector('.at-play').textContent=(playing&&!paused)?u.pause:u.play;box.querySelector('.at-stop').textContent=u.stop;box.querySelector('.at-next').textContent=u.next;box.querySelector('.at-prev').textContent=u.prev;box.querySelector('.at-close').setAttribute('aria-label',u.close);}
+function say(i,my,lead){
   if(my!==sess)return;
   if(i>=TABS.length){stopAll(false);return;}
-  cur=i;goTab(i);setCap(i);
-  var l=lang(),t=text(i),parts=t.match(/[^.!?؟]+[.!?؟]?/g)||[t],k=0,v=voice(l),u=UI[l];
-  if(!v)bar.title=u.nov;else bar.title='';
+  cur=i;goTab(i);setCap(i,lead);
+  var l=lang(),t=((lead?lead+' ':'')+((lead&&i===0)?'':text(i))).trim(),parts=t.match(/[^.!?؟]+[.!?؟]?/g)||[t],k=0,v=voice(l),u=UI[l];
+  bar.title=v?'':u.nov;
   function nextPart(){
     if(my!==sess||!playing)return;
-    if(k>=parts.length){setTimeout(function(){say(i+1,my);},500);return;}
+    if(k>=parts.length){setTimeout(function(){say(i+1,my,'');},500);return;}
     var ut=new SpeechSynthesisUtterance(parts[k++].trim());ut.lang=VOICE[l];if(v)ut.voice=v;ut.rate=0.95;
     ut.onend=nextPart;ut.onerror=function(){if(my===sess&&playing)nextPart();};
     window.speechSynthesis.speak(ut);
   }
   nextPart();
 }
-function startAt(i){window.speechSynthesis.cancel();sess++;playing=true;paused=false;box.hidden=false;var l=lang();if(!voice(l)){cap.dataset.nov='1';}labels();say(i,sess);}
-function stopAll(close){window.speechSynthesis.cancel();sess++;playing=false;paused=false;labels();if(close)box.hidden=true;}
+function startAt(i,useLead,force){window.speechSynthesis.cancel();sess++;playing=true;paused=false;box.hidden=false;document.body.classList.add('at-open');labels();say(i,sess,useLead?leadSentence(force):'');}
+function stopAll(close){window.speechSynthesis.cancel();sess++;playing=false;paused=false;labels();if(close){box.hidden=true;document.body.classList.remove('at-open');reserve();}}
+function waitIdle(cb){var done=false;function f(){if(done)return;done=true;setTimeout(cb,250);}try{window.jQuery(document).one('shiny:idle',f);}catch(e){}setTimeout(f,2500);}
 function build(){
   if(!('speechSynthesis' in window)||!document.body||document.getElementById('at-btn'))return;
-  var st=document.createElement('style');st.textContent='#at-btn{position:fixed;right:18px;bottom:18px;z-index:2100;background:#F0B323;color:#0F2E1B;border:0;border-radius:24px;padding:10px 18px;font-weight:800;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer}#at-btn:hover{background:#ffc83d}#at-box{position:fixed;right:18px;bottom:68px;z-index:2100;width:min(380px,calc(100vw - 36px));background:#fff;border:2px solid #1A5632;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:13.5px;color:#222}#at-box[hidden]{display:none}#at-box .at-head{background:#1A5632;color:#fff;padding:6px 10px;border-radius:7px 7px 0 0;display:flex;justify-content:space-between;align-items:center;font-weight:700}#at-box .at-head button{background:none;border:0;color:#fff;font-size:20px;line-height:1;cursor:pointer}#at-cap{padding:10px 12px;max-height:200px;overflow:auto;line-height:1.45}#at-box .at-ctl{padding:6px 10px 10px;display:flex;gap:6px;flex-wrap:wrap}#at-box .at-ctl button{background:#1A5632;color:#fff;border:0;border-radius:14px;padding:4px 12px;font-size:12.5px;cursor:pointer}#at-box .at-ctl button:hover{background:#14442A}';
+  var st=document.createElement('style');st.textContent='#at-btn{position:absolute;right:12px;top:15px;z-index:1100;background:#F0B323;color:#0F2E1B;border:0;border-radius:18px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}#at-btn:hover{background:#ffc83d}@media(max-width:1200px){#at-btn .at-lbl{display:none}#at-btn{padding:6px 10px}}#at-box{position:fixed;left:230px;right:0;bottom:0;z-index:1040;background:#fff;border-top:3px solid #1A5632;box-shadow:0 -3px 10px rgba(0,0,0,.18);display:flex;align-items:center;gap:12px;padding:6px 14px;font-size:13px;color:#222}body.sidebar-collapse #at-box{left:0}@media(max-width:767px){#at-box{left:0;flex-wrap:wrap}}#at-box[hidden]{display:none}#at-box .at-step{flex:none;background:#1A5632;color:#fff;border-radius:10px;padding:2px 9px;font-weight:700;font-size:12px}#at-cap{flex:1 1 auto;min-width:0;max-height:4.4em;overflow:auto;line-height:1.4}#at-box .at-ctl{flex:none;display:flex;gap:5px;flex-wrap:wrap}#at-box .at-ctl button{background:#1A5632;color:#fff;border:0;border-radius:14px;padding:3px 11px;font-size:12px;cursor:pointer}#at-box .at-ctl button:hover{background:#14442A}#at-box .at-ctl .at-close{background:#8a1c1c;font-size:15px;line-height:1;padding:2px 9px}';
   document.head.appendChild(st);
-  btn=document.createElement('button');btn.id='at-btn';btn.type='button';btn.className='no-tr';document.body.appendChild(btn);
+  var nav=document.querySelector('.main-header .navbar')||document.body;
+  btn=document.createElement('button');btn.id='at-btn';btn.type='button';btn.className='no-tr';btn.innerHTML='🔊 <span class="at-lbl"></span>';nav.appendChild(btn);
   box=document.createElement('div');box.id='at-box';box.hidden=true;box.className='no-tr';
-  box.innerHTML='<div class="at-head"><span class="at-step"></span><button type="button" class="at-close">×</button></div><div id="at-cap" aria-live="polite"></div><div class="at-ctl"><button type="button" class="at-prev"></button><button type="button" class="at-play"></button><button type="button" class="at-stop"></button><button type="button" class="at-next"></button></div>';
+  box.innerHTML='<span class="at-step"></span><div id="at-cap" aria-live="polite"></div><div class="at-ctl"><button type="button" class="at-prev"></button><button type="button" class="at-play"></button><button type="button" class="at-stop"></button><button type="button" class="at-next"></button><button type="button" class="at-close">×</button></div>';
   document.body.appendChild(box);cap=box.querySelector('#at-cap');bar=box.querySelector('.at-step');
-  btn.onclick=function(){if(box.hidden){startAt(0);}else{stopAll(true);}};
+  btn.onclick=function(){if(box.hidden){startAt(0,false);}else{stopAll(true);}};
   box.querySelector('.at-close').onclick=function(){stopAll(true);};
   box.querySelector('.at-stop').onclick=function(){stopAll(false);};
   box.querySelector('.at-play').onclick=function(){
-    if(!playing){startAt(cur);}
+    if(!playing){startAt(cur,true);}
     else if(paused){paused=false;window.speechSynthesis.resume();labels();}
     else{paused=true;window.speechSynthesis.pause();labels();}};
-  box.querySelector('.at-next').onclick=function(){startAt(Math.min(cur+1,TABS.length-1));};
-  box.querySelector('.at-prev').onclick=function(){startAt(Math.max(cur-1,0));};
-  document.addEventListener('change',function(e){if(e.target&&e.target.name==='ui_lang'){var was=playing;if(!box.hidden){if(was)startAt(cur);else{setCap(cur);}}labels();}});
-  if(window.speechSynthesis.onvoiceschanged!==undefined)window.speechSynthesis.onvoiceschanged=function(){};
+  box.querySelector('.at-next').onclick=function(){startAt(Math.min(cur+1,TABS.length-1),true);};
+  box.querySelector('.at-prev').onclick=function(){startAt(Math.max(cur-1,0),true);};
+  /* language change: re-read the current step in the new language */
+  document.addEventListener('change',function(e){if(e.target&&e.target.name==='ui_lang'){setTimeout(function(){if(!box.hidden){if(playing)startAt(cur,true);else setCap(cur,leadSentence(false));}labels();},300);}});
+  /* manual tab click (real user click only): the audio goes and reads that tab, with the active filters */
+  document.addEventListener('click',function(e){if(!e.isTrusted||box.hidden)return;var a=e.target.closest&&e.target.closest('.sidebar-menu a[data-value]');if(!a)return;var k=TABS.indexOf(a.getAttribute('data-value'));if(k<0)return;setTimeout(function(){if(playing)startAt(k,true);else{cur=k;setCap(k,leadSentence(false));}},150);},true);
+  /* filter change: wait for the dashboard to recompute, then read the new filters and figures */
+  try{window.jQuery(document).on('shiny:inputchanged',function(e){if(box.hidden||FALL.indexOf(e.name)<0)return;clearTimeout(ft);ft=setTimeout(function(){waitIdle(function(){if(playing)startAt(cur,true,true);else setCap(cur,leadSentence(true));});},700);});}catch(e){}
+  if(window.ResizeObserver)new ResizeObserver(reserve).observe(box);
   window.addEventListener('beforeunload',function(){window.speechSynthesis.cancel();});
   setCap(0);labels();
 }
-var iv=setInterval(function(){if(document.body&&document.querySelector('.sidebar-menu')){clearInterval(iv);build();}},400);
+var iv0=setInterval(function(){if(document.body&&document.querySelector('.sidebar-menu')&&window.jQuery){clearInterval(iv0);build();}},400);
 })();
