@@ -75,7 +75,7 @@ preis_css <- "
 .small-box{border-radius:8px;}
 .small-box h3{font-weight:800;}
 #map_af{min-height:620px;border-radius:10px;border:1px solid #cfd8d3;}
-.leaflet-container{font-family:inherit;}
+.leaflet-container{font-family:inherit;background:#DCE8EE;}
 "
 
 ui <- dashboardPage(title = "PREIS-Modeling", skin = "blue",
@@ -239,7 +239,7 @@ server <- function(input, output, session) {
 
   cnt <- reactive({ expl(fd()) %>% count(country1, name = "n") })
   output$map_af <- renderLeaflet({
-    m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>% addProviderTiles(providers$CartoDB.Positron) %>%
+    m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>%
       fitBounds(-20, -36, 54, 38) %>% setMaxBounds(-30, -42, 66, 44)
     if (is.null(geo)) return(m)
     p <- geo
@@ -333,7 +333,7 @@ server <- function(input, output, session) {
     ggplot(d, aes(factor(year), n, fill = lead)) + geom_col(position = "fill") + scale_fill_manual(values = LCOL, name = NULL) + scale_y_continuous(labels = percent) + labs(x = NULL, y = NULL) + th + theme(legend.position = "bottom")
   })
   output$map_mod <- renderLeaflet({
-    m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>% addProviderTiles(providers$CartoDB.Positron) %>% fitBounds(-20, -36, 54, 38) %>% setMaxBounds(-30, -42, 66, 44)
+    m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>% fitBounds(-20, -36, 54, 38) %>% setMaxBounds(-30, -42, 66, 44)
     iso <- fd()$author_countries_africa; iso <- unlist(strsplit(iso[nzchar(iso)], "[|;]")); iso <- trimws(iso); iso <- iso[nzchar(iso)]
     if (!length(iso)) return(m)
     cnt <- as.data.frame(table(iso), stringsAsFactors = FALSE); names(cnt) <- c("iso3", "n")
