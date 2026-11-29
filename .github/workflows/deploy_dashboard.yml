@@ -82,6 +82,15 @@ jobs:
             any::htmltools
             any::scales
             any::rsconnect
+            # Requis par le "snapshot" de rsconnect (renv) : paquets de compilation de readr, tidyr, vroom. Liste reprise du workflow PREIS AI.
+            any::cpp11
+            any::progress
+            any::tibble
+            any::stringi
+            any::purrr
+            any::lubridate
+            any::jsonlite
+            any::xml2
           cache: always
 
       - name: Deployer sur shinyapps.io
