@@ -4,12 +4,12 @@
 var TABS=['ov','inv','map','pred','conv','afr','mod','alr','prot','bt','dl','lim'];
 var VOICE={en:'en-GB',fr:'fr-FR',pt:'pt-PT',es:'es-ES',ar:'ar-SA',sw:'sw-KE'};
 var UI={
-en:{btn:'Audio demo',play:'Play',pause:'Pause',stop:'Stop',next:'Next',prev:'Back',close:'Close',nov:'No voice for this language on this device: read the captions.',unsup:'Audio is not supported by this browser.'},
-fr:{btn:'Démo audio',play:'Lire',pause:'Pause',stop:'Arrêter',next:'Suivant',prev:'Retour',close:'Fermer',nov:'Aucune voix pour cette langue sur cet appareil : lisez les sous-titres.',unsup:'Ce navigateur ne gère pas l’audio.'},
-pt:{btn:'Demo áudio',play:'Ouvir',pause:'Pausa',stop:'Parar',next:'Seguinte',prev:'Voltar',close:'Fechar',nov:'Sem voz para este idioma neste dispositivo: leia as legendas.',unsup:'Este navegador não suporta áudio.'},
-es:{btn:'Demo de audio',play:'Escuchar',pause:'Pausa',stop:'Detener',next:'Siguiente',prev:'Atrás',close:'Cerrar',nov:'No hay voz para este idioma en este dispositivo: lea los subtítulos.',unsup:'Este navegador no admite audio.'},
-ar:{btn:'عرض صوتي',play:'تشغيل',pause:'إيقاف مؤقت',stop:'إيقاف',next:'التالي',prev:'السابق',close:'إغلاق',nov:'لا يوجد صوت لهذه اللغة على هذا الجهاز: اقرأ النص المكتوب.',unsup:'هذا المتصفح لا يدعم الصوت.'},
-sw:{btn:'Onyesho la sauti',play:'Cheza',pause:'Simamisha',stop:'Komesha',next:'Endelea',prev:'Rudi',close:'Funga',nov:'Hakuna sauti ya lugha hii kwenye kifaa hiki: soma maelezo yaliyoandikwa.',unsup:'Kivinjari hiki hakitumii sauti.'}};
+en:{voice:'Voice',btn:'Audio demo',play:'Play',pause:'Pause',stop:'Stop',next:'Next',prev:'Back',close:'Close',nov:'No English voice on this device: reading is silent (captions only). Use Microsoft Edge (natural voices) or add the voice in Windows Settings, Time and language, Speech.',unsup:'Audio is not supported by this browser.'},
+fr:{voice:'Voix',btn:'Démo audio',play:'Lire',pause:'Pause',stop:'Arrêter',next:'Suivant',prev:'Retour',close:'Fermer',nov:'Aucune voix française sur cet appareil : lecture muette (sous-titres seulement). Utilisez Microsoft Edge (voix naturelles) ou ajoutez la voix dans Windows, Paramètres, Heure et langue, Voix.',unsup:'Ce navigateur ne gère pas l’audio.'},
+pt:{voice:'Voz',btn:'Demo áudio',play:'Ouvir',pause:'Pausa',stop:'Parar',next:'Seguinte',prev:'Voltar',close:'Fechar',nov:'Sem voz portuguesa neste dispositivo: leitura muda (só legendas). Use o Microsoft Edge (vozes naturais) ou adicione a voz em Definições do Windows, Hora e idioma, Voz.',unsup:'Este navegador não suporta áudio.'},
+es:{voice:'Voz',btn:'Demo de audio',play:'Escuchar',pause:'Pausa',stop:'Detener',next:'Siguiente',prev:'Atrás',close:'Cerrar',nov:'No hay voz en español en este dispositivo: lectura muda (solo subtítulos). Use Microsoft Edge (voces naturales) o añada la voz en Configuración de Windows, Hora e idioma, Voz.',unsup:'Este navegador no admite audio.'},
+ar:{voice:'الصوت',btn:'عرض صوتي',play:'تشغيل',pause:'إيقاف مؤقت',stop:'إيقاف',next:'التالي',prev:'السابق',close:'إغلاق',nov:'لا يوجد صوت عربي على هذا الجهاز: القراءة صامتة (النص المكتوب فقط). استخدم Microsoft Edge (أصوات طبيعية) أو أضف الصوت من إعدادات Windows، الوقت واللغة، الكلام.',unsup:'هذا المتصفح لا يدعم الصوت.'},
+sw:{voice:'Sauti',btn:'Onyesho la sauti',play:'Cheza',pause:'Simamisha',stop:'Komesha',next:'Endelea',prev:'Rudi',close:'Funga',nov:'Hakuna sauti ya Kiswahili kwenye kifaa hiki: usomaji ni kimya (maandishi tu). Tumia Microsoft Edge (sauti za asili) au ongeza sauti kwenye Mipangilio ya Windows, Saa na lugha, Hotuba.',unsup:'Kivinjari hiki hakitumii sauti.'}};
 var S={
 en:['Welcome to PREIS-Modeling, the Pan-African Real-time Epidemiological Intelligence System register of predictive modelling studies in Africa. The overview shows {a} retained studies, {b} with evidence level T3 or higher, covering {c} countries and {d} diseases. This is a research prototype, not yet validated by humans.',
 'The Inventory lists every retained study in a searchable table. Use the filters on the left to narrow by year, disease, evidence level, region or country.',
@@ -91,7 +91,7 @@ es:{intro:'Filtros aplicados: ',none:'No hay ningún filtro aplicado. ',years:'a
 ar:{intro:'المرشحات المطبقة: ',none:'لا يوجد مرشح مطبق. ',years:'السنوات من {a} إلى {b}',lab:['المرض','مستوى الأدلة','الإقليم','البلد','النطاق الجغرافي'],cand:'مع المرشحين للمراجعة',sep:'، ',match:'{n} دراسة مطابقة، منها {t} بمستوى أدلة T3 أو أعلى، تغطي {c} بلدًا و{d} مرضًا.'},
 sw:{intro:'Vichujio vilivyotumika: ',none:'Hakuna kichujio kilichotumika. ',years:'miaka {a} hadi {b}',lab:['ugonjwa','kiwango cha ushahidi','kanda','nchi','wigo wa kijiografia'],cand:'pamoja na wagombea wa kupitiwa',sep:', ',match:'Tafiti {n} zinalingana, {t} zikiwa na ushahidi T3 au zaidi, zinazohusu nchi {c} na magonjwa {d}.'}};
 var FIDS=['f_path','f_tier','f_rcc','f_ctry','f_scope'],FALL=['f_year','f_path','f_tier','f_rcc','f_ctry','f_scope','f_cand'];
-var cur=0,playing=false,paused=false,sess=0,box,cap,bar,btn,ft;
+var cur=0,playing=false,paused=false,sess=0,box,cap,bar,btn,ft,warn,vsel;
 function lang(){var c=document.querySelector('input[name=ui_lang]:checked');return (c&&S[c.value])?c.value:'en';}
 function iv(id){try{return window.Shiny.shinyapp.$inputValues[id];}catch(e){return undefined;}}
 function nums(){var o=null;try{var v=window.Shiny.shinyapp.$values.at_stats;if(v){var p=String(v).split('|');if(p.length>=4)o={n:p[0],t:p[1],c:p[2],d:p[3]};}}catch(e){}
@@ -107,38 +107,51 @@ function activeFilters(){var F=FILT[lang()],out=[];
   return out;}
 function leadSentence(force){var F=FILT[lang()],a=activeFilters();if(!a.length&&!force)return '';
   return (a.length?F.intro+a.join(F.sep)+'. ':F.none)+fill(F.match,nums());}
-function voice(l){var vs=window.speechSynthesis.getVoices()||[],p=VOICE[l].slice(0,2),exact=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().replace('_','-')===VOICE[l].toLowerCase();});if(exact.length)return exact[0];var pre=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().slice(0,2)===p;});return pre[0]||null;}
+var PREF={en:['en-NG','en-KE','en-ZA','en-TZ','en-GH','en-GB','en-US'],fr:['fr-CD','fr-CM','fr-SN','fr-CI','fr-FR','fr-CA','fr-BE','fr-CH'],pt:['pt-AO','pt-MZ','pt-PT','pt-BR'],es:['es-GQ','es-ES','es-MX','es-US'],ar:['ar-DZ','ar-MA','ar-TN','ar-LY','ar-EG','ar-SA'],sw:['sw-KE','sw-TZ']};
+/* rate, pause after a sentence / a comma / a step (ms): slower and longer pauses where voices are scarcer or the language needs more room */
+var PACE={en:{r:0.95,s:480,c:200,t:800},fr:{r:0.95,s:520,c:220,t:850},pt:{r:0.93,s:540,c:230,t:900},es:{r:0.95,s:500,c:210,t:850},ar:{r:0.88,s:700,c:320,t:1100},sw:{r:0.9,s:640,c:280,t:1000}};
+var chosen={};try{chosen=JSON.parse(localStorage.getItem('at_voice')||'{}')||{};}catch(e){}
+function voicesFor(l){var vs=(window.speechSynthesis.getVoices()||[]).filter(function(v){return v.lang&&v.lang.toLowerCase().slice(0,2)===l;}),P=PREF[l]||[];
+  function sc(v){var k=P.map(function(x){return x.toLowerCase();}).indexOf(v.lang.toLowerCase().replace('_','-'));if(k<0)k=50;return k*10-(/natural|neural|online/i.test(v.name)?5:0);}
+  return vs.sort(function(a,b){return sc(a)-sc(b);});}
+function voice(l){var vs=voicesFor(l);if(chosen[l]){var c=vs.filter(function(v){return v.voiceURI===chosen[l];})[0];if(c)return c;}return vs[0]||null;}
 function goTab(i){var a=document.querySelector('.sidebar-menu a[data-value="'+TABS[i]+'"]');if(a)a.click();}
 function reserve(){var cw=document.querySelector('.content-wrapper');if(cw)cw.style.paddingBottom=(box&&!box.hidden)?(box.offsetHeight+6)+'px':'';}
 function setCap(i,lead){var l=lang();cap.textContent=((lead?lead+' ':'')+((lead&&i===0)?'':text(i))).trim();cap.dir=(l==='ar')?'rtl':'ltr';bar.textContent=(i+1)+' / '+TABS.length;reserve();}
-function labels(){var u=UI[lang()];btn.querySelector('.at-lbl').textContent=u.btn;btn.title=u.btn;btn.setAttribute('aria-label',u.btn);box.querySelector('.at-play').textContent=(playing&&!paused)?u.pause:u.play;box.querySelector('.at-stop').textContent=u.stop;box.querySelector('.at-next').textContent=u.next;box.querySelector('.at-prev').textContent=u.prev;box.querySelector('.at-close').setAttribute('aria-label',u.close);}
+function labels(){var u=UI[lang()];fillVoices();btn.querySelector('.at-lbl').textContent=u.btn;btn.title=u.btn;btn.setAttribute('aria-label',u.btn);box.querySelector('.at-play').textContent=(playing&&!paused)?u.pause:u.play;box.querySelector('.at-stop').textContent=u.stop;box.querySelector('.at-next').textContent=u.next;box.querySelector('.at-prev').textContent=u.prev;box.querySelector('.at-close').setAttribute('aria-label',u.close);}
+function chunks(t,l){var P=PACE[l],out=[],sents=t.match(/[^.!?؟]+[.!?؟]?/g)||[t];
+  sents.forEach(function(x){x=x.trim();if(!x)return;var cs=(x.length>110)?(x.match(/[^,،;؛:]+[,،;؛:]?/g)||[x]):[x];cs.forEach(function(c,k){c=c.trim();if(c)out.push({t:c,p:(k===cs.length-1)?P.s:P.c});});});return out;}
 function say(i,my,lead){
   if(my!==sess)return;
   if(i>=TABS.length){stopAll(false);return;}
   cur=i;goTab(i);setCap(i,lead);
-  var l=lang(),t=((lead?lead+' ':'')+((lead&&i===0)?'':text(i))).trim(),parts=t.match(/[^.!?؟]+[.!?؟]?/g)||[t],k=0,v=voice(l),u=UI[l];
-  bar.title=v?'':u.nov;
+  var l=lang(),P=PACE[l],t=((lead?lead+' ':'')+((lead&&i===0)?'':text(i))).trim(),parts=chunks(t,l),k=0,v=voice(l),u=UI[l];
+  warn.hidden=!!v;warn.textContent=v?'':'⚠ '+u.nov;fillVoices();
   function nextPart(){
     if(my!==sess||!playing)return;
-    if(k>=parts.length){setTimeout(function(){say(i+1,my,'');},500);return;}
-    var ut=new SpeechSynthesisUtterance(parts[k++].trim());ut.lang=VOICE[l];if(v)ut.voice=v;ut.rate=0.95;
-    ut.onend=nextPart;ut.onerror=function(){if(my===sess&&playing)nextPart();};
+    if(!v&&paused){setTimeout(nextPart,300);return;}
+    if(k>=parts.length){setTimeout(function(){say(i+1,my,'');},P.t);return;}
+    var seg=parts[k++];
+    if(!v){setTimeout(nextPart,Math.max(900,seg.t.length*65)+seg.p);return;}
+    var ut=new SpeechSynthesisUtterance(seg.t);ut.lang=v.lang;ut.voice=v;ut.rate=P.r;ut.pitch=0.97;
+    ut.onend=function(){setTimeout(nextPart,seg.p);};ut.onerror=function(){if(my===sess&&playing)setTimeout(nextPart,seg.p);};
     window.speechSynthesis.speak(ut);
   }
   nextPart();
 }
+function fillVoices(){if(!vsel)return;var l=lang(),vs=voicesFor(l),cv=voice(l);vsel.innerHTML='';vsel.hidden=!vs.length;vs.forEach(function(v){var o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name.replace(/^Microsoft\s+/,'').replace(/\s+-\s+.*/,'')+' ('+v.lang+')';if(cv&&v.voiceURI===cv.voiceURI)o.selected=true;vsel.appendChild(o);});vsel.title=UI[l].voice;}
 function startAt(i,useLead,force){window.speechSynthesis.cancel();sess++;playing=true;paused=false;box.hidden=false;document.body.classList.add('at-open');labels();say(i,sess,useLead?leadSentence(force):'');}
 function stopAll(close){window.speechSynthesis.cancel();sess++;playing=false;paused=false;labels();if(close){box.hidden=true;document.body.classList.remove('at-open');reserve();}}
 function waitIdle(cb){var done=false;function f(){if(done)return;done=true;setTimeout(cb,250);}try{window.jQuery(document).one('shiny:idle',f);}catch(e){}setTimeout(f,2500);}
 function build(){
   if(!('speechSynthesis' in window)||!document.body||document.getElementById('at-btn'))return;
-  var st=document.createElement('style');st.textContent='#at-btn{position:absolute;right:12px;top:15px;z-index:1100;background:#F0B323;color:#0F2E1B;border:0;border-radius:18px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}#at-btn:hover{background:#ffc83d}@media(max-width:1200px){#at-btn .at-lbl{display:none}#at-btn{padding:6px 10px}}#at-box{position:fixed;left:230px;right:0;bottom:0;z-index:1040;background:#fff;border-top:3px solid #1A5632;box-shadow:0 -3px 10px rgba(0,0,0,.18);display:flex;align-items:center;gap:12px;padding:6px 14px;font-size:13px;color:#222}body.sidebar-collapse #at-box{left:0}@media(max-width:767px){#at-box{left:0;flex-wrap:wrap}}#at-box[hidden]{display:none}#at-box .at-step{flex:none;background:#1A5632;color:#fff;border-radius:10px;padding:2px 9px;font-weight:700;font-size:12px}#at-cap{flex:1 1 auto;min-width:0;max-height:4.4em;overflow:auto;line-height:1.4}#at-box .at-ctl{flex:none;display:flex;gap:5px;flex-wrap:wrap}#at-box .at-ctl button{background:#1A5632;color:#fff;border:0;border-radius:14px;padding:3px 11px;font-size:12px;cursor:pointer}#at-box .at-ctl button:hover{background:#14442A}#at-box .at-ctl .at-close{background:#8a1c1c;font-size:15px;line-height:1;padding:2px 9px}';
+  var st=document.createElement('style');st.textContent='#at-btn{position:absolute;right:12px;top:15px;z-index:1100;background:#F0B323;color:#0F2E1B;border:0;border-radius:18px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}#at-btn:hover{background:#ffc83d}@media(max-width:1200px){#at-btn .at-lbl{display:none}#at-btn{padding:6px 10px}}#at-box{position:fixed;left:230px;right:0;bottom:0;z-index:1040;background:#fff;border-top:3px solid #1A5632;box-shadow:0 -3px 10px rgba(0,0,0,.18);display:flex;align-items:center;gap:12px;padding:6px 14px;font-size:13px;color:#222}body.sidebar-collapse #at-box{left:0}@media(max-width:767px){#at-box{left:0;flex-wrap:wrap}}#at-box[hidden]{display:none}#at-box .at-step{flex:none;background:#1A5632;color:#fff;border-radius:10px;padding:2px 9px;font-weight:700;font-size:12px}#at-box .at-main{flex:1 1 auto;min-width:0}#at-cap{max-height:4.4em;overflow:auto;line-height:1.4}#at-box .at-warn{margin-top:3px;font-size:11.5px;font-weight:700;color:#8a4b00;background:#FFF3CD;border-radius:4px;padding:2px 6px}#at-box .at-voice{max-width:170px;font-size:11.5px;border:1px solid #1A5632;border-radius:10px;padding:1px 4px;background:#fff;color:#1A5632}#at-box .at-ctl{flex:none;display:flex;gap:5px;flex-wrap:wrap}#at-box .at-ctl button{background:#1A5632;color:#fff;border:0;border-radius:14px;padding:3px 11px;font-size:12px;cursor:pointer}#at-box .at-ctl button:hover{background:#14442A}#at-box .at-ctl .at-close{background:#8a1c1c;font-size:15px;line-height:1;padding:2px 9px}';
   document.head.appendChild(st);
   var nav=document.querySelector('.main-header .navbar')||document.body;
   btn=document.createElement('button');btn.id='at-btn';btn.type='button';btn.className='no-tr';btn.innerHTML='🔊 <span class="at-lbl"></span>';nav.appendChild(btn);
   box=document.createElement('div');box.id='at-box';box.hidden=true;box.className='no-tr';
-  box.innerHTML='<span class="at-step"></span><div id="at-cap" aria-live="polite"></div><div class="at-ctl"><button type="button" class="at-prev"></button><button type="button" class="at-play"></button><button type="button" class="at-stop"></button><button type="button" class="at-next"></button><button type="button" class="at-close">×</button></div>';
-  document.body.appendChild(box);cap=box.querySelector('#at-cap');bar=box.querySelector('.at-step');
+  box.innerHTML='<span class="at-step"></span><div class="at-main"><div id="at-cap" aria-live="polite"></div><div class="at-warn" hidden></div></div><div class="at-ctl"><select class="at-voice" hidden></select><button type="button" class="at-prev"></button><button type="button" class="at-play"></button><button type="button" class="at-stop"></button><button type="button" class="at-next"></button><button type="button" class="at-close">×</button></div>';
+  document.body.appendChild(box);cap=box.querySelector('#at-cap');bar=box.querySelector('.at-step');warn=box.querySelector('.at-warn');vsel=box.querySelector('.at-voice');vsel.onchange=function(){chosen[lang()]=vsel.value;try{localStorage.setItem('at_voice',JSON.stringify(chosen));}catch(e){}if(playing)startAt(cur,false);};
   btn.onclick=function(){if(box.hidden){startAt(0,false);}else{stopAll(true);}};
   box.querySelector('.at-close').onclick=function(){stopAll(true);};
   box.querySelector('.at-stop').onclick=function(){stopAll(false);};
@@ -154,7 +167,7 @@ function build(){
   document.addEventListener('click',function(e){if(!e.isTrusted||box.hidden)return;var a=e.target.closest&&e.target.closest('.sidebar-menu a[data-value]');if(!a)return;var k=TABS.indexOf(a.getAttribute('data-value'));if(k<0)return;setTimeout(function(){if(playing)startAt(k,true);else{cur=k;setCap(k,leadSentence(false));}},150);},true);
   /* filter change: wait for the dashboard to recompute, then read the new filters and figures */
   try{window.jQuery(document).on('shiny:inputchanged',function(e){if(box.hidden||FALL.indexOf(e.name)<0)return;clearTimeout(ft);ft=setTimeout(function(){waitIdle(function(){if(playing)startAt(cur,true,true);else setCap(cur,leadSentence(true));});},700);});}catch(e){}
-  if(window.ResizeObserver)new ResizeObserver(reserve).observe(box);
+  if(window.ResizeObserver)new ResizeObserver(reserve).observe(box);try{window.speechSynthesis.addEventListener('voiceschanged',function(){fillVoices();});}catch(e){}
   window.addEventListener('beforeunload',function(){window.speechSynthesis.cancel();});
   setCap(0);labels();
 }
