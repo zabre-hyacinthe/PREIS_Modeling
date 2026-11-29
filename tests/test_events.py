@@ -72,4 +72,28 @@ with tempfile.TemporaryDirectory() as d:
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf): A.cmd_run(None)      # valide, mais pas de destinataires -> apercu seulement
     assert "aucun email envoye" in buf.getvalue() and any(n.endswith(".html") for n in os.listdir(d))
+# ---- filtre maladie du destinataire, etiquette "specifique", declaration d'evenement -------------------------------------------------------------------------
+assert not A.eligible(P(audience="africa_cdc", pathogens="mpox"), ev, ref) and A.eligible(P(audience="africa_cdc", pathogens="ebola"), ev, ref)
+Ks = A.kit(R, dict(ev, event_date="2025-12-31"), ref, "2025-12-31")
+_, bd, _ = A.build(ev, Ks, P(audience="africa_cdc", language="en"), "2025-12-31", "en"); assert "Specific to this virus" in bd
+import add_event
+with tempfile.TemporaryDirectory() as d:
+    f = os.path.join(d, "events.csv"); open(f, "w", encoding="utf-8").write(",".join(add_event.COLS) + "\n")
+    A.EVENTS = f; A.REG = os.path.join(os.path.dirname(__file__), "..", "hub_export", "modeling_register.csv"); A.REF = os.path.join(os.path.dirname(__file__), "..", "dashboard_shiny", "data", "country_ref.csv")
+    A.load_ref = lambda: dict(zip(pd.read_csv(A.REF, dtype=str).country, pd.read_csv(A.REF, dtype=str).rcc))
+    def call(*args):
+        sys.argv = ["add_event.py"] + list(args); buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf): add_event.main()
+            return 0, buf.getvalue()
+        except SystemExit as e: return e.code, buf.getvalue()
+    base = ["--pathogen", "Ebola / filovirus", "--country", "Uganda", "--date", "2025-01-30", "--source", "WHO"]
+    rc, out = call(*base); assert rc == 0 and "AUCUN envoi" in out                       # sans validateur : brouillon
+    rc, out = call(*base); assert rc != 0                                                 # doublon refuse
+    assert call("--pathogen", "Maladie inventee", "--country", "Uganda", "--date", "2025-01-30", "--source", "x")[0] != 0
+    assert call("--pathogen", "Mpox", "--country", "Atlantide", "--date", "2025-01-30", "--source", "x")[0] != 0
+    assert call("--pathogen", "Mpox", "--country", "Uganda", "--date", "2099-01-01", "--source", "x")[0] != 0
+    assert call("--pathogen", "Mpox", "--country", "Uganda", "--date", "2025-01-30", "--source", "x", "--species-terms", "(")[0] != 0
+    rc, out = call("--pathogen", "Mpox", "--country", "Kenya", "--date", "2025-02-01", "--source", "x", "--validated-by", "Dr Z"); assert rc == 0 and "valide par : Dr Z" in out
+    E2 = pd.read_csv(f, dtype=str, keep_default_na=False); assert len(E2) == 2 and E2.validated_by.tolist() == ["", "Dr Z"]
 print("event alert tests ok")

@@ -38,7 +38,7 @@ L = {
   title="Event response kit", hello="Dear %s,", hello0="Hello,",
   lead="An event was declared: <b>%s</b> in <b>%s</b> (%s). Here is what modelling already knows, from the PREIS-Modeling register.",
   ev="Event", dt_="Date", src="Source", ver="Verification", verv=dict(confirmed="confirmed", probable="probable", signal="unverified signal"),
-  read="Read first", exists="What exists", missing="What is missing", dash="Open the dashboard",
+  read="Read first", spec="Specific to this virus", exists="What exists", missing="What is missing", dash="Open the dashboard",
   lv={1: "this country", 2: "same region or neighbouring", 3: "continental / multi-country", 4: "other African countries (analogues)", 5: "global or unspecified"},
   tot="%d studies on this disease (evidence T2 or higher): %s.", tiers="by evidence level", t3="%d at T3 or higher",
   fc="%d forecasting, scenario or projection studies", sp="%d specific to %s", newest="Most recent: %s",
@@ -49,7 +49,7 @@ L = {
   disc="<b>Read before acting.</b> This is a <b>list of publications</b>, not an assessment of the event and not a recommendation. Classification is rule-based and "
        "<b>not yet validated by humans</b>; the evidence level is read from the abstract only. Studies of other outbreaks inform but do not replace local analysis.",
   conf="Why you receive this: %s.", unsub="To change your settings, reply to this message", contactw=" or write to %s",
-  aud=dict(africa_cdc="Africa CDC receives all validated events", analyst="analysts receive all validated events", partner="partners receive confirmed events",
+  aud=dict(africa_cdc="Africa CDC receives all validated events", analyst="analysts receive all validated events", partner="you are listed as a response partner: partners receive confirmed events",
            moh="your country is concerned by this event", rcc="your Regional Coordination Centre is concerned by this event")),
  "fr": dict(
   subj="[PREIS-Modeling · ÉVÉNEMENT] %s – %s : %d études de modélisation déjà disponibles (%d de preuve T3+)",
@@ -57,7 +57,7 @@ L = {
   title="Kit de réponse à l'événement", hello="Bonjour %s,", hello0="Bonjour,",
   lead="Un événement a été déclaré : <b>%s</b> en <b>%s</b> (%s). Voici ce que la modélisation sait déjà, d'après le registre PREIS-Modeling.",
   ev="Événement", dt_="Date", src="Source", ver="Vérification", verv=dict(confirmed="confirmé", probable="probable", signal="signal non vérifié"),
-  read="À lire en priorité", exists="Ce qui existe", missing="Ce qui manque", dash="Ouvrir le tableau de bord",
+  read="À lire en priorité", spec="Spécifique à ce virus", exists="Ce qui existe", missing="Ce qui manque", dash="Ouvrir le tableau de bord",
   lv={1: "ce pays", 2: "même région ou pays voisins", 3: "continental / multi-pays", 4: "autres pays africains (analogues)", 5: "mondial ou non précisé"},
   tot="%d études sur cette maladie (preuve T2 ou plus) : %s.", tiers="par niveau de preuve", t3="%d de niveau T3 ou plus",
   fc="%d études de prévision, de scénarios ou de projection", sp="%d spécifiques à %s", newest="Plus récente : %s",
@@ -68,7 +68,7 @@ L = {
   disc="<b>À lire avant d'agir.</b> Ceci est une <b>liste de publications</b>, pas une évaluation de l'événement ni une recommandation. La classification est faite par règles, "
        "<b>non validée par des humains</b> ; le niveau de preuve est lu sur le résumé seulement. Les études d'autres épidémies éclairent mais ne remplacent pas l'analyse locale.",
   conf="Pourquoi vous recevez ce message : %s.", unsub="Pour modifier vos critères, répondez à ce message", contactw=" ou écrivez à %s",
-  aud=dict(africa_cdc="Africa CDC reçoit tous les événements validés", analyst="les analystes reçoivent tous les événements validés", partner="les partenaires reçoivent les événements confirmés",
+  aud=dict(africa_cdc="Africa CDC reçoit tous les événements validés", analyst="les analystes reçoivent tous les événements validés", partner="vous figurez comme partenaire de la riposte : les partenaires reçoivent les événements confirmés",
            moh="votre pays est concerné par cet événement", rcc="votre Centre de coordination régional est concerné par cet événement")),
 }
 
@@ -139,6 +139,7 @@ def kit(R, ev, rccmap, as_of=None, top=TOP_N):
 
 def eligible(p, ev, rccmap):
     aud, c = p["audience"], ev["country"]
+    if p["pathogens"] and not any(k in (ev["pathogen"] + " " + (ev.get("label") or "")).lower() for k in p["pathogens"]): return None   # le destinataire a restreint ses maladies
     concerned = {x.lower() for x in [c] + _list(ev.get("at_risk_countries"))}
     if aud in ("africa_cdc", "analyst"): return "all"
     if aud == "partner": return "all" if ev.get("verification") == "confirmed" else None
@@ -154,8 +155,9 @@ def card(r, T, lang):
     path_model = S.MODEL_EN.get(r.model_class_v2, r.model_class_v2) if en else r.model_class_v2
     tier = (S.TIER_EN if en else S.TIER_FR).get(r.evidence_tier, "")
     ctry = r.countries_name or ("Africa (not specified)" if en else "Afrique (non précisé)")
+    spec = ("<span style='background:#F0B323;color:#0F2E1B;border-radius:3px;padding:1px 6px;margin-right:6px'>%s</span>" % T["spec"]) if bool(getattr(r, "species", False)) else ""
     return ("<tr><td style='padding:0 0 10px 0'><div style='border:1px solid #E1E7E3;border-left:5px solid #1A5632;border-radius:6px;background:#FFFFFF;padding:10px 12px'>"
-            "<div style='font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#1A5632;font-weight:bold'>%s</div>"
+            "<div style='font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#1A5632;font-weight:bold'>" + spec + "%s</div>"
             "<div style='font-size:15px;line-height:1.35;margin:4px 0 6px'><a href='%s' style='color:#1A5632;text-decoration:none;font-weight:bold'>%s</a></div>"
             "<div style='font-size:12.5px;color:#33413A;line-height:1.5'>%s<br>%s &middot; %s %s (%s) &middot; %s</div></div></td></tr>") % (
         html.escape(T["lv"][int(r.level)]), html.escape(r.url), html.escape(r.title), html.escape(ctry), html.escape(path_model),
