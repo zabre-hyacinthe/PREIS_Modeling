@@ -15,3 +15,7 @@ results/archive_v10_base/
 dashboard_shiny/*.bak*
 dashboard_shiny/www/*.bak*
 config/*.bak*
+
+# livrables prives (manuscrit non soumis, presentations Africa CDC): sauvegardes locales
+manuscript/
+presentation/
