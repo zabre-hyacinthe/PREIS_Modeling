@@ -341,6 +341,7 @@ server <- function(input, output, session) {
   })
   output$map_mod <- renderLeaflet({
     m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>% fitBounds(-20, -36, 54, 38) %>% setMaxBounds(-30, -42, 66, 44)
+    if (!is.null(geo)) m <- m %>% addPolygons(data = geo, fillColor = "#F4F6F5", fillOpacity = 1, color = "#6B7C75", weight = 1, smoothFactor = 0.2)
     iso <- fd()$author_countries_africa; iso <- unlist(strsplit(iso[nzchar(iso)], "[|;]")); iso <- trimws(iso); iso <- iso[nzchar(iso)]
     if (!length(iso)) return(m)
     cnt <- as.data.frame(table(iso), stringsAsFactors = FALSE); names(cnt) <- c("iso3", "n")
