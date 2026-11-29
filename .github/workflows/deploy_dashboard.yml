@@ -65,6 +65,7 @@ jobs:
             libgdal-dev libudunits2-dev libproj-dev libgeos-dev libfontconfig1-dev \
             libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
 
+      # cpp11, progress et les suivants : requis par le snapshot de rsconnect (liste reprise du workflow PREIS AI)
       - uses: r-lib/actions/setup-r-dependencies@v2
         if: steps.chk.outputs.deploy == 'true'
         with:
@@ -82,7 +83,6 @@ jobs:
             any::htmltools
             any::scales
             any::rsconnect
-            # Requis par le "snapshot" de rsconnect (renv) : paquets de compilation de readr, tidyr, vroom. Liste reprise du workflow PREIS AI.
             any::cpp11
             any::progress
             any::tibble
