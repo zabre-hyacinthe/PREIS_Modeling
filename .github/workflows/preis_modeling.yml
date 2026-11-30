@@ -1,11 +1,13 @@
 name: PREIS Modeling Daily Pipeline
 
-# Rythme : tous les jours 05:30 UTC (08:30 EAT). Tout tourne dans le nuage (Python standard + pandas) : aucun PC requis.
+# Rythme : tous les jours 04:47 UTC (07:47 EAT ; minute creuse : 05:30 etait retarde de 8-9 h par GitHub) + 2 cron de secours (09:17 et 13:43 UTC) proteges par un garde anti-doublon. Tout tourne dans le nuage (Python standard + pandas) : aucun PC requis.
 # Même mécanique que PREIS AI Tracker : simulation par défaut ; envoi réel seulement si la variable de dépôt PREIS_ALERTS_LIVE = true ;
 # destinataires réels UNIQUEMENT dans le secret ALERT_RECIPIENTS_CSV (dépôt public : jamais dans un fichier) ; paliers immediate (chaque jour), weekly (lundi), monthly (le 1er).
 on:
   schedule:
-    - cron: "30 5 * * *"
+    - cron: "47 4 * * *"   # principal : 07:47 EAT
+    - cron: "17 9 * * *"   # secours 1 : 12:17 EAT (GitHub retarde ou saute parfois les cron)
+    - cron: "43 13 * * *"  # secours 2 : 16:43 EAT
   workflow_dispatch:
     inputs:
       dry_run:
@@ -29,7 +31,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Garde anti-doublon : les cron de secours ne relancent pas le pipeline si un run PLANIFIE a deja reussi aujourd'hui (UTC).
+  # Les lancements manuels ne sont jamais bloques.
+  guard:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.g.outputs.run }}
+    steps:
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN=true
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            N=$(gh run list --repo "${{ github.repository }}" --workflow preis_modeling.yml --event schedule --status success --created ">=$(date -u +%F)" --json databaseId --jq 'length' || echo 0)
+            [ "${N:-0}" -gt 0 ] && RUN=false
+          fi
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          echo "Execution du pipeline : $RUN"
   pipeline:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
