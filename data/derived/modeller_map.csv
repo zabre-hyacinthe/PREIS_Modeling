@@ -8,11 +8,11 @@ Phillips AN,11,8,3,VIH/sida,Économique / décisionnel; Simulation / scénarios,
 McCreesh N,10,9,1,Tuberculose; VIH/sida; Paludisme,Agent / individu-centré; Compartimental / mécaniste; Économique / décisionnel,ZAF; UGA,2015-2026
 Barnabas RV,9,0,9,VIH/sida; HPV,Économique / décisionnel; Compartimental / mécaniste,KEN; ZAF; UGA|ZAF,2015-2024
 Selvaraj P,8,3,5,Paludisme,Agent / individu-centré; Simulation / scénarios; Compartimental / mécaniste,TZA; TZA|ZAF,2018-2026
+Sharma M,8,3,5,VIH/sida; HPV,Économique / décisionnel; Compartimental / mécaniste; Agent / individu-centré,KEN; ZAF,2016-2026
 Meyer-Rath G,8,1,7,VIH/sida; Tuberculose; COVID-19,Compartimental / mécaniste; Économique / décisionnel; Simulation / scénarios,ZAF,2016-2026
 Dodd PJ,8,4,4,Tuberculose,Compartimental / mécaniste; Simulation / scénarios; Économique / décisionnel,ZAF; SWZ; ZMB,2016-2026
 Chowell G,8,2,6,Non précisé (infectieux générique); Ebola / filovirus; Tuberculose,Séries temporelles / prévision; Simulation / scénarios; Compartimental / mécaniste,inconnu,2016-2025
 Boily MC,7,0,7,VIH/sida,Compartimental / mécaniste,ZAF; CIV; KEN,2017-2026
-Sharma M,7,3,4,VIH/sida,Économique / décisionnel; Agent / individu-centré; Simulation / scénarios,KEN; ZAF,2016-2026
 Churcher TS,7,1,6,Paludisme,Compartimental / mécaniste; Agent / individu-centré; Simulation / scénarios,BFA|CIV|KEN|MOZ|TZA; BFA; MLI|ZMB,2021-2025
 Ghani AC,7,0,7,Paludisme,Simulation / scénarios; Compartimental / mécaniste; Économique / décisionnel,NAM|ZAF; BFA|MLI; COD|COG,2015-2025
 Vickerman P,7,0,7,VIH/sida; Hépatites,Compartimental / mécaniste; Simulation / scénarios; Économique / décisionnel,ZAF; KEN; KEN|TZA,2015-2025
@@ -168,6 +168,7 @@ Kosek MN,2,0,2,Non précisé (infectieux générique),Régression / prédiction 
 Reddy T,2,1,1,COVID-19,Séries temporelles / prévision,ZAF,2021-2026
 Mukherjee M,2,1,1,COVID-19,Apprentissage automatique / IA,inconnu,2026-2026
 Andraud M,2,0,2,Non précisé (infectieux générique),Compartimental / mécaniste; Agent / individu-centré,inconnu,2022-2026
+Hathaway CL,2,2,0,HPV; VIH/sida,Compartimental / mécaniste,ZAF; KEN,2026-2026
 Silal S,2,0,2,Paludisme,Compartimental / mécaniste; Simulation / scénarios,BEN|ZAF; ZAF|ZMB,2025-2026
 Simons D,2,1,1,Lassa,Compartimental / mécaniste,inconnu,2026-2026
 Rodó X,2,1,1,Leishmaniose; Paludisme,Séries temporelles / prévision; Compartimental / mécaniste,MAR|TUN,2021-2026
@@ -416,6 +417,8 @@ Hsieh YH,2,1,1,Ebola / filovirus,Compartimental / mécaniste,inconnu,2015-2015
 Duintjer Tebbens RJ,2,1,1,Polio,Compartimental / mécaniste,inconnu,2015-2015
 Liu K,1,1,0,Paludisme,Compartimental / mécaniste,inconnu,2027-2027
 Shi W,1,0,1,Paludisme,Compartimental / mécaniste,inconnu,2027-2027
+Muellenmeister AM,1,1,0,Typhoïde,Simulation / scénarios,inconnu,2027-2027
+Abeysuriya RG,1,0,1,Typhoïde,Simulation / scénarios,inconnu,2027-2027
 Nyamekye KA,1,1,0,COVID-19,Séries temporelles / prévision,GHA,2026-2026
 Hicks JT,1,1,0,Paludisme,Simulation / scénarios,KEN|MOZ|MWI|TZA,2026-2026
 Chamla D,1,1,0,Ebola / filovirus,Compartimental / mécaniste,COG|KEN,2026-2026
@@ -492,8 +495,6 @@ Mengesha AT,1,0,1,VIH/sida,Apprentissage automatique / IA,ETH,2026-2026
 Ho C,1,1,0,Schistosomiase,Apprentissage automatique / IA,UGA,2026-2026
 Guan Z,1,1,0,Grippe,Simulation / scénarios,inconnu,2026-2026
 Sun J,1,0,1,Grippe,Simulation / scénarios,inconnu,2026-2026
-Muellenmeister AM,1,1,0,Typhoïde,Simulation / scénarios,inconnu,2026-2026
-Abeysuriya RG,1,0,1,Typhoïde,Simulation / scénarios,inconnu,2026-2026
 Oliveira CG,1,1,0,Paludisme,Apprentissage automatique / IA,inconnu,2026-2026
 Mannan H,1,0,1,Paludisme,Apprentissage automatique / IA,inconnu,2026-2026
 Serwadda D,1,0,1,VIH/sida,Compartimental / mécaniste,UGA,2026-2026
@@ -623,7 +624,6 @@ Alhaj MS,1,1,0,Paludisme,Compartimental / mécaniste,ZAF,2026-2026
 Abbate J,1,0,1,Ebola / filovirus,Compartimental / mécaniste,inconnu,2026-2026
 Djaoué S,1,1,0,Paludisme,Compartimental / mécaniste,CMR,2026-2026
 Perasso A,1,0,1,Paludisme,Compartimental / mécaniste,CMR,2026-2026
-Hathaway CL,1,1,0,VIH/sida,Compartimental / mécaniste,KEN,2026-2026
 Heitner J,1,0,1,VIH/sida,Compartimental / mécaniste,KEN,2026-2026
 Jaber T,1,1,0,Choléra,Agent / individu-centré,inconnu,2026-2026
 Van de Walle B,1,0,1,Choléra,Agent / individu-centré,inconnu,2026-2026
