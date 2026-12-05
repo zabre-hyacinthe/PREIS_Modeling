@@ -37,12 +37,630 @@ upd_txt <- paste(as.integer(format(upd_date, "%d")), month.abb[as.integer(format
 rcc_colors <- c(Northern = "#E3A008", Western = "#0F9D58", Central = "#8E44AD", Eastern = "#0072B2", Southern = "#B3261E")   # palette identique a PREIS Polio
 VCOL <- c("confirmee" = "#1A5632", "partiellement confirmee" = "#F0B323", "infirmee" = "#C0392B")
 LVLN <- c(high = 3, medium = 2, low = 1)
-LVL_FR <- c(high = "Priorité haute", medium = "Priorité moyenne", low = "Priorité basse")
 AUD <- list(africa_cdc = list(t = c("immediate","weekly","monthly"), l = "medium"), moh = list(t = c("immediate","weekly"), l = "medium"),
             rcc = list(t = c("immediate","weekly"), l = "medium"), partner = list(t = c("weekly","monthly"), l = "medium"), analyst = list(t = c("immediate","weekly","monthly"), l = "low"))
 CAV  <- "Labels come from rules and AI reviewers and have NOT been validated by humans; one line is a publication, not an outbreak and not a recommendation."
-NOTE_DATA <- "Disease and country names come from the data and are not translated."
+NOTE_DATA <- "Disease names, model types and statuses are translated; country names are shown in English."
 cho <- function(x) c("All", sort(unique(x[nzchar(x) & !is.na(x)])))
+## >>> LABELS (genere par make_labels.py : ne pas editer a la main ; traductions provisoires a relire par des locuteurs natifs)
+LANGS <- c("en", "fr", "pt", "es", "ar", "sw")
+TRX <- list(
+  en = c("VIH/sida" = "HIV/AIDS",
+    "Paludisme" = "Malaria",
+    "COVID-19" = "COVID-19",
+    "Non pr\u00e9cis\u00e9 (infectieux g\u00e9n\u00e9rique)" = "Unspecified (generic infectious)",
+    "Tuberculose" = "Tuberculosis",
+    "Ebola / filovirus" = "Ebola / filovirus",
+    "H\u00e9patites" = "Hepatitis",
+    "Fi\u00e8vre de la vall\u00e9e du Rift" = "Rift Valley fever",
+    "Schistosomiase" = "Schistosomiasis",
+    "Grippe" = "Influenza",
+    "Chol\u00e9ra" = "Cholera",
+    "Mpox" = "Mpox",
+    "Trypanosomiase" = "Trypanosomiasis",
+    "Lassa" = "Lassa fever",
+    "Typho\u00efde" = "Typhoid",
+    "Helminthiases" = "Helminthiases",
+    "M\u00e9ningite" = "Meningitis",
+    "Dengue" = "Dengue",
+    "Rougeole" = "Measles",
+    "Polio" = "Polio",
+    "Leishmaniose" = "Leishmaniasis",
+    "Rage" = "Rabies",
+    "Fi\u00e8vre jaune" = "Yellow fever",
+    "Chikungunya" = "Chikungunya",
+    "Zika" = "Zika",
+    "R\u00e9sistance antimicrobienne" = "Antimicrobial resistance",
+    "Peste" = "Plague",
+    "HPV" = "HPV",
+    "Fi\u00e8vre CCHF" = "Crimean-Congo haemorrhagic fever (CCHF)",
+    "VRS" = "RSV",
+    "Infections respiratoires" = "Respiratory infections",
+    "Filariose lymphatique" = "Lymphatic filariasis",
+    "Coqueluche" = "Whooping cough",
+    "Onchocercose" = "Onchocerciasis",
+    "Anthrax" = "Anthrax",
+    "Dipht\u00e9rie" = "Diphtheria",
+    "Trachome" = "Trachoma",
+    "Compartimental / m\u00e9caniste" = "Compartmental / mechanistic",
+    "S\u00e9ries temporelles / pr\u00e9vision" = "Time series / forecasting",
+    "Apprentissage automatique / IA" = "Machine learning / AI",
+    "Simulation / sc\u00e9narios" = "Simulation / scenarios",
+    "Agent / individu-centr\u00e9" = "Agent-based / individual-based",
+    "\u00c9conomique / d\u00e9cisionnel" = "Economic / decision-analytic",
+    "R\u00e9gression / pr\u00e9diction statistique" = "Regression / statistical prediction",
+    "Phylodynamique / g\u00e9nomique" = "Phylodynamic / genomic",
+    "Spatial / cartographie du risque" = "Spatial / risk mapping",
+    "Projection de charge / tendances" = "Burden projection / trends",
+    "national" = "National",
+    "r\u00e9gional/continental" = "Regional/continental",
+    "multi-pays" = "Multi-country",
+    "mondial" = "Global",
+    "non applicable" = "Not applicable",
+    "en attente (ann\u00e9e cible future)" = "Pending (future target year)",
+    "\u00e0 v\u00e9rifier (ann\u00e9e cible atteinte)" = "To verify (target year reached)",
+    "1 Target in the future: to verify later" = "1 Target in the future: to verify later",
+    "2 Target year reached: verify now" = "2 Target year reached: verify now",
+    "3 No target year: not time-bound" = "3 No target year: not time-bound",
+    "Led from Africa (first or last author)" = "Led from Africa (first or last author)",
+    "African co-author only" = "African co-author only",
+    "No African affiliation" = "No African affiliation",
+    "Unknown" = "Unknown",
+    "isol\u00e9" = "Isolated",
+    "couverture partielle" = "Partial coverage",
+    "couverture solide" = "Solid coverage",
+    "1 \u00e9tude" = "1 study",
+    "confirmee" = "Confirmed",
+    "partiellement confirmee" = "Partially confirmed",
+    "infirmee" = "Refuted",
+    "Enregistrements identifi\u00e9s (Europe PMC, PubMed, 2015 \u00e0 aujourd'hui, sans pr\u00e9prints)" = "Records identified (Europe PMC, PubMed, 2015 to date, no preprints)",
+    "Doublons retir\u00e9s" = "Duplicates removed",
+    "Enregistrements examin\u00e9s" = "Records screened",
+    "E2 retract\u00e9e" = "E2 retracted",
+    "E7 revue ou revue syst\u00e9matique (\u00e0 part, tier T1)" = "E7 review or systematic review (kept apart, tier T1)",
+    "E6 commentaire, \u00e9ditorial, lettre, actualit\u00e9" = "E6 commentary, editorial, letter, news",
+    "E9 r\u00e9sum\u00e9 absent ou inexploitable" = "E9 abstract missing or unusable",
+    "E4 sans cadre africain" = "E4 no African setting",
+    "E3 maladie non infectieuse" = "E3 non-infectious disease",
+    "E5 pas de mod\u00e8le pr\u00e9dictif d\u00e9tect\u00e9" = "E5 no predictive model detected",
+    "Domaine ou mod\u00e8le \u00e0 confirmer par un humain (file de revue)" = "Domain or model to be confirmed by a human (review queue)",
+    "\u00c9tudes incluses (r\u00e8gles, non valid\u00e9 humain)" = "Studies included (rules, not human-validated)",
+    "All" = "All",
+    "Studies" = "Studies",
+    "Studies with an author affiliated here: " = "Studies with an author affiliated here: ",
+    "RCC" = "RCC",
+    "Unspecified" = "Unspecified",
+    "Northern" = "Northern",
+    "Western" = "Western",
+    "Central" = "Central",
+    "Eastern" = "Eastern",
+    "Southern" = "Southern",
+    "high" = "High priority",
+    "medium" = "Medium priority",
+    "low" = "Low priority",
+    "immediate" = "Immediate",
+    "weekly" = "Weekly",
+    "monthly" = "Monthly",
+    "africa_cdc" = "Africa CDC",
+    "moh" = "Ministries of Health",
+    "rcc" = "Regional Collaborating Centres (RCC)",
+    "partner" = "Partners",
+    "analyst" = "Analysts"),
+  fr = c("VIH/sida" = "VIH/sida",
+    "Paludisme" = "Paludisme",
+    "COVID-19" = "COVID-19",
+    "Non pr\u00e9cis\u00e9 (infectieux g\u00e9n\u00e9rique)" = "Non pr\u00e9cis\u00e9 (infectieux g\u00e9n\u00e9rique)",
+    "Tuberculose" = "Tuberculose",
+    "Ebola / filovirus" = "Ebola / filovirus",
+    "H\u00e9patites" = "H\u00e9patites",
+    "Fi\u00e8vre de la vall\u00e9e du Rift" = "Fi\u00e8vre de la vall\u00e9e du Rift",
+    "Schistosomiase" = "Schistosomiase",
+    "Grippe" = "Grippe",
+    "Chol\u00e9ra" = "Chol\u00e9ra",
+    "Mpox" = "Mpox",
+    "Trypanosomiase" = "Trypanosomiase",
+    "Lassa" = "Lassa",
+    "Typho\u00efde" = "Typho\u00efde",
+    "Helminthiases" = "Helminthiases",
+    "M\u00e9ningite" = "M\u00e9ningite",
+    "Dengue" = "Dengue",
+    "Rougeole" = "Rougeole",
+    "Polio" = "Polio",
+    "Leishmaniose" = "Leishmaniose",
+    "Rage" = "Rage",
+    "Fi\u00e8vre jaune" = "Fi\u00e8vre jaune",
+    "Chikungunya" = "Chikungunya",
+    "Zika" = "Zika",
+    "R\u00e9sistance antimicrobienne" = "R\u00e9sistance antimicrobienne",
+    "Peste" = "Peste",
+    "HPV" = "HPV",
+    "Fi\u00e8vre CCHF" = "Fi\u00e8vre CCHF",
+    "VRS" = "VRS",
+    "Infections respiratoires" = "Infections respiratoires",
+    "Filariose lymphatique" = "Filariose lymphatique",
+    "Coqueluche" = "Coqueluche",
+    "Onchocercose" = "Onchocercose",
+    "Anthrax" = "Anthrax",
+    "Dipht\u00e9rie" = "Dipht\u00e9rie",
+    "Trachome" = "Trachome",
+    "Compartimental / m\u00e9caniste" = "Compartimental / m\u00e9caniste",
+    "S\u00e9ries temporelles / pr\u00e9vision" = "S\u00e9ries temporelles / pr\u00e9vision",
+    "Apprentissage automatique / IA" = "Apprentissage automatique / IA",
+    "Simulation / sc\u00e9narios" = "Simulation / sc\u00e9narios",
+    "Agent / individu-centr\u00e9" = "Agent / individu-centr\u00e9",
+    "\u00c9conomique / d\u00e9cisionnel" = "\u00c9conomique / d\u00e9cisionnel",
+    "R\u00e9gression / pr\u00e9diction statistique" = "R\u00e9gression / pr\u00e9diction statistique",
+    "Phylodynamique / g\u00e9nomique" = "Phylodynamique / g\u00e9nomique",
+    "Spatial / cartographie du risque" = "Spatial / cartographie du risque",
+    "Projection de charge / tendances" = "Projection de charge / tendances",
+    "national" = "national",
+    "r\u00e9gional/continental" = "r\u00e9gional/continental",
+    "multi-pays" = "multi-pays",
+    "mondial" = "mondial",
+    "non applicable" = "non applicable",
+    "en attente (ann\u00e9e cible future)" = "en attente (ann\u00e9e cible future)",
+    "\u00e0 v\u00e9rifier (ann\u00e9e cible atteinte)" = "\u00e0 v\u00e9rifier (ann\u00e9e cible atteinte)",
+    "1 Target in the future: to verify later" = "1 Cible dans le futur : \u00e0 v\u00e9rifier plus tard",
+    "2 Target year reached: verify now" = "2 Ann\u00e9e cible atteinte : \u00e0 v\u00e9rifier maintenant",
+    "3 No target year: not time-bound" = "3 Pas d'ann\u00e9e cible : non dat\u00e9",
+    "Led from Africa (first or last author)" = "Men\u00e9es depuis l'Afrique (premier ou dernier auteur)",
+    "African co-author only" = "Coauteur africain seulement",
+    "No African affiliation" = "Aucune affiliation africaine",
+    "Unknown" = "Inconnu",
+    "isol\u00e9" = "isol\u00e9",
+    "couverture partielle" = "couverture partielle",
+    "couverture solide" = "couverture solide",
+    "1 \u00e9tude" = "1 \u00e9tude",
+    "confirmee" = "Confirm\u00e9e",
+    "partiellement confirmee" = "Partiellement confirm\u00e9e",
+    "infirmee" = "Infirm\u00e9e",
+    "Enregistrements identifi\u00e9s (Europe PMC, PubMed, 2015 \u00e0 aujourd'hui, sans pr\u00e9prints)" = "Enregistrements identifi\u00e9s (Europe PMC, PubMed, 2015 \u00e0 aujourd'hui, sans pr\u00e9prints)",
+    "Doublons retir\u00e9s" = "Doublons retir\u00e9s",
+    "Enregistrements examin\u00e9s" = "Enregistrements examin\u00e9s",
+    "E2 retract\u00e9e" = "E2 retract\u00e9e",
+    "E7 revue ou revue syst\u00e9matique (\u00e0 part, tier T1)" = "E7 revue ou revue syst\u00e9matique (\u00e0 part, tier T1)",
+    "E6 commentaire, \u00e9ditorial, lettre, actualit\u00e9" = "E6 commentaire, \u00e9ditorial, lettre, actualit\u00e9",
+    "E9 r\u00e9sum\u00e9 absent ou inexploitable" = "E9 r\u00e9sum\u00e9 absent ou inexploitable",
+    "E4 sans cadre africain" = "E4 sans cadre africain",
+    "E3 maladie non infectieuse" = "E3 maladie non infectieuse",
+    "E5 pas de mod\u00e8le pr\u00e9dictif d\u00e9tect\u00e9" = "E5 pas de mod\u00e8le pr\u00e9dictif d\u00e9tect\u00e9",
+    "Domaine ou mod\u00e8le \u00e0 confirmer par un humain (file de revue)" = "Domaine ou mod\u00e8le \u00e0 confirmer par un humain (file de revue)",
+    "\u00c9tudes incluses (r\u00e8gles, non valid\u00e9 humain)" = "\u00c9tudes incluses (r\u00e8gles, non valid\u00e9 humain)",
+    "All" = "Tous",
+    "Studies" = "\u00c9tudes",
+    "Studies with an author affiliated here: " = "\u00c9tudes avec un auteur affili\u00e9 ici : ",
+    "RCC" = "CCR",
+    "Unspecified" = "Non pr\u00e9cis\u00e9",
+    "Northern" = "Nord",
+    "Western" = "Ouest",
+    "Central" = "Centre",
+    "Eastern" = "Est",
+    "Southern" = "Sud",
+    "high" = "Priorit\u00e9 haute",
+    "medium" = "Priorit\u00e9 moyenne",
+    "low" = "Priorit\u00e9 basse",
+    "immediate" = "Imm\u00e9diat",
+    "weekly" = "Hebdomadaire",
+    "monthly" = "Mensuel",
+    "africa_cdc" = "Africa CDC",
+    "moh" = "Minist\u00e8res de la sant\u00e9",
+    "rcc" = "Centres de collaboration r\u00e9gionaux (CCR)",
+    "partner" = "Partenaires",
+    "analyst" = "Analystes"),
+  pt = c("VIH/sida" = "VIH/sida",
+    "Paludisme" = "Mal\u00e1ria",
+    "COVID-19" = "COVID-19",
+    "Non pr\u00e9cis\u00e9 (infectieux g\u00e9n\u00e9rique)" = "N\u00e3o especificado (infecioso gen\u00e9rico)",
+    "Tuberculose" = "Tuberculose",
+    "Ebola / filovirus" = "Ebola / filov\u00edrus",
+    "H\u00e9patites" = "Hepatites",
+    "Fi\u00e8vre de la vall\u00e9e du Rift" = "Febre do Vale do Rift",
+    "Schistosomiase" = "Esquistossomose",
+    "Grippe" = "Gripe",
+    "Chol\u00e9ra" = "C\u00f3lera",
+    "Mpox" = "Mpox",
+    "Trypanosomiase" = "Tripanossom\u00edase",
+    "Lassa" = "Febre de Lassa",
+    "Typho\u00efde" = "Febre tifoide",
+    "Helminthiases" = "Helmint\u00edases",
+    "M\u00e9ningite" = "Meningite",
+    "Dengue" = "Dengue",
+    "Rougeole" = "Sarampo",
+    "Polio" = "Poliomielite",
+    "Leishmaniose" = "Leishmaniose",
+    "Rage" = "Raiva",
+    "Fi\u00e8vre jaune" = "Febre amarela",
+    "Chikungunya" = "Chikungunya",
+    "Zika" = "Zika",
+    "R\u00e9sistance antimicrobienne" = "Resist\u00eancia antimicrobiana",
+    "Peste" = "Peste",
+    "HPV" = "HPV",
+    "Fi\u00e8vre CCHF" = "Febre hemorr\u00e1gica da Crimeia-Congo (CCHF)",
+    "VRS" = "VSR",
+    "Infections respiratoires" = "Infe\u00e7\u00f5es respirat\u00f3rias",
+    "Filariose lymphatique" = "Filariose linf\u00e1tica",
+    "Coqueluche" = "Tosse convulsa",
+    "Onchocercose" = "Oncocercose",
+    "Anthrax" = "Antraz",
+    "Dipht\u00e9rie" = "Difteria",
+    "Trachome" = "Tracoma",
+    "Compartimental / m\u00e9caniste" = "Compartimental / mecanicista",
+    "S\u00e9ries temporelles / pr\u00e9vision" = "S\u00e9ries temporais / previs\u00e3o",
+    "Apprentissage automatique / IA" = "Aprendizagem autom\u00e1tica / IA",
+    "Simulation / sc\u00e9narios" = "Simula\u00e7\u00e3o / cen\u00e1rios",
+    "Agent / individu-centr\u00e9" = "Baseado em agentes / individual",
+    "\u00c9conomique / d\u00e9cisionnel" = "Econ\u00f3mico / decis\u00f3rio",
+    "R\u00e9gression / pr\u00e9diction statistique" = "Regress\u00e3o / previs\u00e3o estat\u00edstica",
+    "Phylodynamique / g\u00e9nomique" = "Filodin\u00e2mica / gen\u00f3mica",
+    "Spatial / cartographie du risque" = "Espacial / mapeamento do risco",
+    "Projection de charge / tendances" = "Proje\u00e7\u00e3o da carga / tend\u00eancias",
+    "national" = "Nacional",
+    "r\u00e9gional/continental" = "Regional/continental",
+    "multi-pays" = "V\u00e1rios pa\u00edses",
+    "mondial" = "Mundial",
+    "non applicable" = "N\u00e3o aplic\u00e1vel",
+    "en attente (ann\u00e9e cible future)" = "Pendente (ano-alvo futuro)",
+    "\u00e0 v\u00e9rifier (ann\u00e9e cible atteinte)" = "A verificar (ano-alvo atingido)",
+    "1 Target in the future: to verify later" = "1 Alvo no futuro: a verificar mais tarde",
+    "2 Target year reached: verify now" = "2 Ano-alvo atingido: verificar agora",
+    "3 No target year: not time-bound" = "3 Sem ano-alvo: sem prazo",
+    "Led from Africa (first or last author)" = "Lideradas a partir de \u00c1frica (primeiro ou \u00faltimo autor)",
+    "African co-author only" = "Apenas coautor africano",
+    "No African affiliation" = "Nenhuma afilia\u00e7\u00e3o africana",
+    "Unknown" = "Desconhecido",
+    "isol\u00e9" = "Isolado",
+    "couverture partielle" = "Cobertura parcial",
+    "couverture solide" = "Cobertura s\u00f3lida",
+    "1 \u00e9tude" = "1 estudo",
+    "confirmee" = "Confirmada",
+    "partiellement confirmee" = "Parcialmente confirmada",
+    "infirmee" = "Refutada",
+    "Enregistrements identifi\u00e9s (Europe PMC, PubMed, 2015 \u00e0 aujourd'hui, sans pr\u00e9prints)" = "Registos identificados (Europe PMC, PubMed, 2015 at\u00e9 hoje, sem preprints)",
+    "Doublons retir\u00e9s" = "Duplicados removidos",
+    "Enregistrements examin\u00e9s" = "Registos examinados",
+    "E2 retract\u00e9e" = "E2 retratada",
+    "E7 revue ou revue syst\u00e9matique (\u00e0 part, tier T1)" = "E7 revis\u00e3o ou revis\u00e3o sistem\u00e1tica (\u00e0 parte, n\u00edvel T1)",
+    "E6 commentaire, \u00e9ditorial, lettre, actualit\u00e9" = "E6 coment\u00e1rio, editorial, carta, not\u00edcia",
+    "E9 r\u00e9sum\u00e9 absent ou inexploitable" = "E9 resumo ausente ou inutiliz\u00e1vel",
+    "E4 sans cadre africain" = "E4 sem contexto africano",
+    "E3 maladie non infectieuse" = "E3 doen\u00e7a n\u00e3o infeciosa",
+    "E5 pas de mod\u00e8le pr\u00e9dictif d\u00e9tect\u00e9" = "E5 nenhum modelo preditivo detetado",
+    "Domaine ou mod\u00e8le \u00e0 confirmer par un humain (file de revue)" = "Dom\u00ednio ou modelo a confirmar por um humano (fila de revis\u00e3o)",
+    "\u00c9tudes incluses (r\u00e8gles, non valid\u00e9 humain)" = "Estudos inclu\u00eddos (regras, sem valida\u00e7\u00e3o humana)",
+    "All" = "Todos",
+    "Studies" = "Estudos",
+    "Studies with an author affiliated here: " = "Estudos com um autor afiliado aqui: ",
+    "RCC" = "CCR",
+    "Unspecified" = "N\u00e3o especificado",
+    "Northern" = "Norte",
+    "Western" = "Oeste",
+    "Central" = "Centro",
+    "Eastern" = "Leste",
+    "Southern" = "Sul",
+    "high" = "Prioridade alta",
+    "medium" = "Prioridade m\u00e9dia",
+    "low" = "Prioridade baixa",
+    "immediate" = "Imediato",
+    "weekly" = "Semanal",
+    "monthly" = "Mensal",
+    "africa_cdc" = "Africa CDC",
+    "moh" = "Minist\u00e9rios da Sa\u00fade",
+    "rcc" = "Centros de Colabora\u00e7\u00e3o Regionais (CCR)",
+    "partner" = "Parceiros",
+    "analyst" = "Analistas"),
+  es = c("VIH/sida" = "VIH/sida",
+    "Paludisme" = "Paludismo",
+    "COVID-19" = "COVID-19",
+    "Non pr\u00e9cis\u00e9 (infectieux g\u00e9n\u00e9rique)" = "No especificado (infeccioso gen\u00e9rico)",
+    "Tuberculose" = "Tuberculosis",
+    "Ebola / filovirus" = "\u00c9bola / filovirus",
+    "H\u00e9patites" = "Hepatitis",
+    "Fi\u00e8vre de la vall\u00e9e du Rift" = "Fiebre del Valle del Rift",
+    "Schistosomiase" = "Esquistosomiasis",
+    "Grippe" = "Gripe",
+    "Chol\u00e9ra" = "C\u00f3lera",
+    "Mpox" = "Mpox",
+    "Trypanosomiase" = "Tripanosomiasis",
+    "Lassa" = "Fiebre de Lassa",
+    "Typho\u00efde" = "Fiebre tifoidea",
+    "Helminthiases" = "Helmintiasis",
+    "M\u00e9ningite" = "Meningitis",
+    "Dengue" = "Dengue",
+    "Rougeole" = "Sarampi\u00f3n",
+    "Polio" = "Poliomielitis",
+    "Leishmaniose" = "Leishmaniasis",
+    "Rage" = "Rabia",
+    "Fi\u00e8vre jaune" = "Fiebre amarilla",
+    "Chikungunya" = "Chikungunya",
+    "Zika" = "Zika",
+    "R\u00e9sistance antimicrobienne" = "Resistencia a los antimicrobianos",
+    "Peste" = "Peste",
+    "HPV" = "VPH",
+    "Fi\u00e8vre CCHF" = "Fiebre hemorr\u00e1gica de Crimea-Congo (CCHF)",
+    "VRS" = "VRS",
+    "Infections respiratoires" = "Infecciones respiratorias",
+    "Filariose lymphatique" = "Filariasis linf\u00e1tica",
+    "Coqueluche" = "Tos ferina",
+    "Onchocercose" = "Oncocercosis",
+    "Anthrax" = "\u00c1ntrax",
+    "Dipht\u00e9rie" = "Difteria",
+    "Trachome" = "Tracoma",
+    "Compartimental / m\u00e9caniste" = "Compartimental / mecanicista",
+    "S\u00e9ries temporelles / pr\u00e9vision" = "Series temporales / pron\u00f3stico",
+    "Apprentissage automatique / IA" = "Aprendizaje autom\u00e1tico / IA",
+    "Simulation / sc\u00e9narios" = "Simulaci\u00f3n / escenarios",
+    "Agent / individu-centr\u00e9" = "Basado en agentes / individuos",
+    "\u00c9conomique / d\u00e9cisionnel" = "Econ\u00f3mico / de decisi\u00f3n",
+    "R\u00e9gression / pr\u00e9diction statistique" = "Regresi\u00f3n / predicci\u00f3n estad\u00edstica",
+    "Phylodynamique / g\u00e9nomique" = "Filodin\u00e1mica / gen\u00f3mica",
+    "Spatial / cartographie du risque" = "Espacial / mapeo del riesgo",
+    "Projection de charge / tendances" = "Proyecci\u00f3n de la carga / tendencias",
+    "national" = "Nacional",
+    "r\u00e9gional/continental" = "Regional/continental",
+    "multi-pays" = "Varios pa\u00edses",
+    "mondial" = "Mundial",
+    "non applicable" = "No aplicable",
+    "en attente (ann\u00e9e cible future)" = "Pendiente (a\u00f1o objetivo futuro)",
+    "\u00e0 v\u00e9rifier (ann\u00e9e cible atteinte)" = "Por verificar (a\u00f1o objetivo alcanzado)",
+    "1 Target in the future: to verify later" = "1 Objetivo en el futuro: por verificar m\u00e1s adelante",
+    "2 Target year reached: verify now" = "2 A\u00f1o objetivo alcanzado: verificar ahora",
+    "3 No target year: not time-bound" = "3 Sin a\u00f1o objetivo: sin plazo",
+    "Led from Africa (first or last author)" = "Lideradas desde \u00c1frica (primer o \u00faltimo autor)",
+    "African co-author only" = "Solo coautor africano",
+    "No African affiliation" = "Ninguna afiliaci\u00f3n africana",
+    "Unknown" = "Desconocido",
+    "isol\u00e9" = "Aislado",
+    "couverture partielle" = "Cobertura parcial",
+    "couverture solide" = "Cobertura s\u00f3lida",
+    "1 \u00e9tude" = "1 estudio",
+    "confirmee" = "Confirmada",
+    "partiellement confirmee" = "Parcialmente confirmada",
+    "infirmee" = "Refutada",
+    "Enregistrements identifi\u00e9s (Europe PMC, PubMed, 2015 \u00e0 aujourd'hui, sans pr\u00e9prints)" = "Registros identificados (Europe PMC, PubMed, 2015 hasta hoy, sin preprints)",
+    "Doublons retir\u00e9s" = "Duplicados eliminados",
+    "Enregistrements examin\u00e9s" = "Registros examinados",
+    "E2 retract\u00e9e" = "E2 retractada",
+    "E7 revue ou revue syst\u00e9matique (\u00e0 part, tier T1)" = "E7 revisi\u00f3n o revisi\u00f3n sistem\u00e1tica (aparte, nivel T1)",
+    "E6 commentaire, \u00e9ditorial, lettre, actualit\u00e9" = "E6 comentario, editorial, carta, noticia",
+    "E9 r\u00e9sum\u00e9 absent ou inexploitable" = "E9 resumen ausente o inutilizable",
+    "E4 sans cadre africain" = "E4 sin contexto africano",
+    "E3 maladie non infectieuse" = "E3 enfermedad no infecciosa",
+    "E5 pas de mod\u00e8le pr\u00e9dictif d\u00e9tect\u00e9" = "E5 ning\u00fan modelo predictivo detectado",
+    "Domaine ou mod\u00e8le \u00e0 confirmer par un humain (file de revue)" = "\u00c1mbito o modelo por confirmar por una persona (cola de revisi\u00f3n)",
+    "\u00c9tudes incluses (r\u00e8gles, non valid\u00e9 humain)" = "Estudios incluidos (reglas, sin validaci\u00f3n humana)",
+    "All" = "Todos",
+    "Studies" = "Estudios",
+    "Studies with an author affiliated here: " = "Estudios con un autor afiliado aqu\u00ed: ",
+    "RCC" = "CCR",
+    "Unspecified" = "No especificado",
+    "Northern" = "Norte",
+    "Western" = "Occidente",
+    "Central" = "Centro",
+    "Eastern" = "Este",
+    "Southern" = "Sur",
+    "high" = "Prioridad alta",
+    "medium" = "Prioridad media",
+    "low" = "Prioridad baja",
+    "immediate" = "Inmediato",
+    "weekly" = "Semanal",
+    "monthly" = "Mensual",
+    "africa_cdc" = "Africa CDC",
+    "moh" = "Ministerios de Salud",
+    "rcc" = "Centros de Colaboraci\u00f3n Regionales (CCR)",
+    "partner" = "Socios",
+    "analyst" = "Analistas"),
+  ar = c("VIH/sida" = "\u0641\u064a\u0631\u0648\u0633 \u0646\u0642\u0635 \u0627\u0644\u0645\u0646\u0627\u0639\u0629 \u0627\u0644\u0628\u0634\u0631\u064a\u0629/\u0627\u0644\u0625\u064a\u062f\u0632",
+    "Paludisme" = "\u0627\u0644\u0645\u0644\u0627\u0631\u064a\u0627",
+    "COVID-19" = "\u0643\u0648\u0641\u064a\u062f-19",
+    "Non pr\u00e9cis\u00e9 (infectieux g\u00e9n\u00e9rique)" = "\u063a\u064a\u0631 \u0645\u062d\u062f\u062f (\u0645\u0631\u0636 \u0645\u0639\u062f\u064d \u0639\u0627\u0645)",
+    "Tuberculose" = "\u0627\u0644\u0633\u0644",
+    "Ebola / filovirus" = "\u0625\u064a\u0628\u0648\u0644\u0627 / \u0641\u064a\u0631\u0648\u0633\u0627\u062a \u0641\u064a\u0644\u0648",
+    "H\u00e9patites" = "\u0627\u0644\u062a\u0647\u0627\u0628\u0627\u062a \u0627\u0644\u0643\u0628\u062f",
+    "Fi\u00e8vre de la vall\u00e9e du Rift" = "\u062d\u0645\u0649 \u0627\u0644\u0648\u0627\u062f\u064a \u0627\u0644\u0645\u062a\u0635\u062f\u0639",
+    "Schistosomiase" = "\u0627\u0644\u0628\u0644\u0647\u0627\u0631\u0633\u064a\u0627",
+    "Grippe" = "\u0627\u0644\u0625\u0646\u0641\u0644\u0648\u0646\u0632\u0627",
+    "Chol\u00e9ra" = "\u0627\u0644\u0643\u0648\u0644\u064a\u0631\u0627",
+    "Mpox" = "\u062c\u062f\u0631\u064a \u0627\u0644\u0642\u0631\u062f\u0629 (Mpox)",
+    "Trypanosomiase" = "\u062f\u0627\u0621 \u0627\u0644\u0645\u062b\u0642\u0628\u064a\u0627\u062a",
+    "Lassa" = "\u062d\u0645\u0649 \u0644\u0627\u0633\u0627",
+    "Typho\u00efde" = "\u062d\u0645\u0649 \u0627\u0644\u062a\u064a\u0641\u0648\u0626\u064a\u062f",
+    "Helminthiases" = "\u062f\u0627\u0621 \u0627\u0644\u062f\u064a\u062f\u0627\u0646 \u0627\u0644\u0637\u0641\u064a\u0644\u064a\u0629",
+    "M\u00e9ningite" = "\u0627\u0644\u062a\u0647\u0627\u0628 \u0627\u0644\u0633\u062d\u0627\u064a\u0627",
+    "Dengue" = "\u062d\u0645\u0649 \u0627\u0644\u0636\u0646\u0643",
+    "Rougeole" = "\u0627\u0644\u062d\u0635\u0628\u0629",
+    "Polio" = "\u0634\u0644\u0644 \u0627\u0644\u0623\u0637\u0641\u0627\u0644",
+    "Leishmaniose" = "\u0627\u0644\u0644\u064a\u0634\u0645\u0627\u0646\u064a\u0627\u062a",
+    "Rage" = "\u062f\u0627\u0621 \u0627\u0644\u0643\u0644\u0628",
+    "Fi\u00e8vre jaune" = "\u0627\u0644\u062d\u0645\u0649 \u0627\u0644\u0635\u0641\u0631\u0627\u0621",
+    "Chikungunya" = "\u0634\u064a\u0643\u0648\u0646\u063a\u0648\u0646\u064a\u0627",
+    "Zika" = "\u0632\u064a\u0643\u0627",
+    "R\u00e9sistance antimicrobienne" = "\u0645\u0642\u0627\u0648\u0645\u0629 \u0645\u0636\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u064a\u0643\u0631\u0648\u0628\u0627\u062a",
+    "Peste" = "\u0627\u0644\u0637\u0627\u0639\u0648\u0646",
+    "HPV" = "\u0641\u064a\u0631\u0648\u0633 \u0627\u0644\u0648\u0631\u0645 \u0627\u0644\u062d\u0644\u064a\u0645\u064a \u0627\u0644\u0628\u0634\u0631\u064a",
+    "Fi\u00e8vre CCHF" = "\u062d\u0645\u0649 \u0627\u0644\u0642\u0631\u0645 \u0648\u0627\u0644\u0643\u0648\u0646\u063a\u0648 \u0627\u0644\u0646\u0632\u0641\u064a\u0629",
+    "VRS" = "\u0627\u0644\u0641\u064a\u0631\u0648\u0633 \u0627\u0644\u0645\u062e\u0644\u0648\u064a \u0627\u0644\u062a\u0646\u0641\u0633\u064a",
+    "Infections respiratoires" = "\u0639\u062f\u0648\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u0627\u0644\u062a\u0646\u0641\u0633\u064a",
+    "Filariose lymphatique" = "\u062f\u0627\u0621 \u0627\u0644\u0641\u064a\u0644\u0627\u0631\u064a\u0627\u062a \u0627\u0644\u0644\u0645\u0641\u064a",
+    "Coqueluche" = "\u0627\u0644\u0633\u0639\u0627\u0644 \u0627\u0644\u062f\u064a\u0643\u064a",
+    "Onchocercose" = "\u062f\u0627\u0621 \u0643\u0644\u0627\u0628\u064a\u0629 \u0627\u0644\u0630\u0646\u0628",
+    "Anthrax" = "\u0627\u0644\u062c\u0645\u0631\u0629 \u0627\u0644\u062e\u0628\u064a\u062b\u0629",
+    "Dipht\u00e9rie" = "\u0627\u0644\u062e\u0646\u0627\u0642 (\u0627\u0644\u062f\u0641\u062a\u064a\u0631\u064a\u0627)",
+    "Trachome" = "\u0627\u0644\u062a\u0631\u0627\u062e\u0648\u0645\u0627",
+    "Compartimental / m\u00e9caniste" = "\u062d\u064f\u062c\u064a\u0631\u064a / \u0622\u0644\u064a (\u0645\u064a\u0643\u0627\u0646\u064a\u0643\u064a)",
+    "S\u00e9ries temporelles / pr\u00e9vision" = "\u0627\u0644\u0633\u0644\u0627\u0633\u0644 \u0627\u0644\u0632\u0645\u0646\u064a\u0629 / \u0627\u0644\u062a\u0646\u0628\u0624",
+    "Apprentissage automatique / IA" = "\u0627\u0644\u062a\u0639\u0644\u0645 \u0627\u0644\u0622\u0644\u064a / \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a",
+    "Simulation / sc\u00e9narios" = "\u0627\u0644\u0645\u062d\u0627\u0643\u0627\u0629 / \u0627\u0644\u0633\u064a\u0646\u0627\u0631\u064a\u0648\u0647\u0627\u062a",
+    "Agent / individu-centr\u00e9" = "\u0642\u0627\u0626\u0645 \u0639\u0644\u0649 \u0627\u0644\u0648\u0643\u0644\u0627\u0621 / \u0627\u0644\u0623\u0641\u0631\u0627\u062f",
+    "\u00c9conomique / d\u00e9cisionnel" = "\u0627\u0642\u062a\u0635\u0627\u062f\u064a / \u062f\u0627\u0639\u0645 \u0644\u0644\u0642\u0631\u0627\u0631",
+    "R\u00e9gression / pr\u00e9diction statistique" = "\u0627\u0644\u0627\u0646\u062d\u062f\u0627\u0631 / \u0627\u0644\u062a\u0646\u0628\u0624 \u0627\u0644\u0625\u062d\u0635\u0627\u0626\u064a",
+    "Phylodynamique / g\u00e9nomique" = "\u0627\u0644\u062f\u064a\u0646\u0627\u0645\u064a\u0627\u062a \u0627\u0644\u062a\u0637\u0648\u0631\u064a\u0629 / \u0627\u0644\u062c\u064a\u0646\u0648\u0645\u064a\u0629",
+    "Spatial / cartographie du risque" = "\u0645\u0643\u0627\u0646\u064a / \u0631\u0633\u0645 \u062e\u0631\u0627\u0626\u0637 \u0627\u0644\u0645\u062e\u0627\u0637\u0631",
+    "Projection de charge / tendances" = "\u062a\u0648\u0642\u0639 \u0627\u0644\u0639\u0628\u0621 / \u0627\u0644\u0627\u062a\u062c\u0627\u0647\u0627\u062a",
+    "national" = "\u0648\u0637\u0646\u064a",
+    "r\u00e9gional/continental" = "\u0625\u0642\u0644\u064a\u0645\u064a/\u0642\u0627\u0631\u064a",
+    "multi-pays" = "\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u0628\u0644\u062f\u0627\u0646",
+    "mondial" = "\u0639\u0627\u0644\u0645\u064a",
+    "non applicable" = "\u0644\u0627 \u064a\u0646\u0637\u0628\u0642",
+    "en attente (ann\u00e9e cible future)" = "\u0642\u064a\u062f \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 (\u0633\u0646\u0629 \u0645\u0633\u062a\u0647\u062f\u0641\u0629 \u0645\u0633\u062a\u0642\u0628\u0644\u064a\u0629)",
+    "\u00e0 v\u00e9rifier (ann\u00e9e cible atteinte)" = "\u0644\u0644\u062a\u062d\u0642\u0642 (\u0628\u0644\u0648\u063a \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u0645\u0633\u062a\u0647\u062f\u0641\u0629)",
+    "1 Target in the future: to verify later" = "1 \u0647\u062f\u0641 \u0645\u0633\u062a\u0642\u0628\u0644\u064a: \u0644\u0644\u062a\u062d\u0642\u0642 \u0644\u0627\u062d\u0642\u064b\u0627",
+    "2 Target year reached: verify now" = "2 \u0628\u0644\u0648\u063a \u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u0645\u0633\u062a\u0647\u062f\u0641\u0629: \u062a\u062d\u0642\u0642 \u0627\u0644\u0622\u0646",
+    "3 No target year: not time-bound" = "3 \u0628\u0644\u0627 \u0633\u0646\u0629 \u0645\u0633\u062a\u0647\u062f\u0641\u0629: \u063a\u064a\u0631 \u0645\u0631\u062a\u0628\u0637 \u0628\u0632\u0645\u0646",
+    "Led from Africa (first or last author)" = "\u0628\u0642\u064a\u0627\u062f\u0629 \u0623\u0641\u0631\u064a\u0642\u064a\u0629 (\u0627\u0644\u0645\u0624\u0644\u0641 \u0627\u0644\u0623\u0648\u0644 \u0623\u0648 \u0627\u0644\u0623\u062e\u064a\u0631)",
+    "African co-author only" = "\u0645\u0624\u0644\u0641 \u0645\u0634\u0627\u0631\u0643 \u0623\u0641\u0631\u064a\u0642\u064a \u0641\u0642\u0637",
+    "No African affiliation" = "\u0628\u0644\u0627 \u0627\u0646\u062a\u0645\u0627\u0621 \u0623\u0641\u0631\u064a\u0642\u064a",
+    "Unknown" = "\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641",
+    "isol\u00e9" = "\u0645\u0639\u0632\u0648\u0644",
+    "couverture partielle" = "\u062a\u063a\u0637\u064a\u0629 \u062c\u0632\u0626\u064a\u0629",
+    "couverture solide" = "\u062a\u063a\u0637\u064a\u0629 \u0642\u0648\u064a\u0629",
+    "1 \u00e9tude" = "\u062f\u0631\u0627\u0633\u0629 \u0648\u0627\u062d\u062f\u0629",
+    "confirmee" = "\u0645\u0624\u0643\u062f",
+    "partiellement confirmee" = "\u0645\u0624\u0643\u062f \u062c\u0632\u0626\u064a\u064b\u0627",
+    "infirmee" = "\u0645\u062f\u062d\u0648\u0636",
+    "Enregistrements identifi\u00e9s (Europe PMC, PubMed, 2015 \u00e0 aujourd'hui, sans pr\u00e9prints)" = "\u0627\u0644\u0633\u062c\u0644\u0627\u062a \u0627\u0644\u0645\u062d\u062f\u062f\u0629 (Europe PMC \u0648PubMed\u060c \u0645\u0646 2015 \u062d\u062a\u0649 \u0627\u0644\u064a\u0648\u0645\u060c \u062f\u0648\u0646 \u0637\u0628\u0639\u0627\u062a \u0623\u0648\u0644\u064a\u0629)",
+    "Doublons retir\u00e9s" = "\u0627\u0644\u062a\u0643\u0631\u0627\u0631\u0627\u062a \u0627\u0644\u0645\u062d\u0630\u0648\u0641\u0629",
+    "Enregistrements examin\u00e9s" = "\u0627\u0644\u0633\u062c\u0644\u0627\u062a \u0627\u0644\u0645\u0641\u062d\u0648\u0635\u0629",
+    "E2 retract\u00e9e" = "E2 \u0645\u0633\u062d\u0648\u0628\u0629",
+    "E7 revue ou revue syst\u00e9matique (\u00e0 part, tier T1)" = "E7 \u0645\u0631\u0627\u062c\u0639\u0629 \u0623\u0648 \u0645\u0631\u0627\u062c\u0639\u0629 \u0645\u0646\u0647\u062c\u064a\u0629 (\u0639\u0644\u0649 \u062d\u062f\u0629\u060c \u0627\u0644\u0645\u0633\u062a\u0648\u0649 T1)",
+    "E6 commentaire, \u00e9ditorial, lettre, actualit\u00e9" = "E6 \u062a\u0639\u0644\u064a\u0642 \u0623\u0648 \u0627\u0641\u062a\u062a\u0627\u062d\u064a\u0629 \u0623\u0648 \u0631\u0633\u0627\u0644\u0629 \u0623\u0648 \u062e\u0628\u0631",
+    "E9 r\u00e9sum\u00e9 absent ou inexploitable" = "E9 \u0627\u0644\u0645\u0644\u062e\u0635 \u063a\u0627\u0626\u0628 \u0623\u0648 \u063a\u064a\u0631 \u0635\u0627\u0644\u062d",
+    "E4 sans cadre africain" = "E4 \u0628\u0644\u0627 \u0633\u064a\u0627\u0642 \u0623\u0641\u0631\u064a\u0642\u064a",
+    "E3 maladie non infectieuse" = "E3 \u0645\u0631\u0636 \u063a\u064a\u0631 \u0645\u0639\u062f\u064d",
+    "E5 pas de mod\u00e8le pr\u00e9dictif d\u00e9tect\u00e9" = "E5 \u0644\u0645 \u064a\u064f\u0643\u062a\u0634\u0641 \u0646\u0645\u0648\u0630\u062c \u062a\u0646\u0628\u0624\u064a",
+    "Domaine ou mod\u00e8le \u00e0 confirmer par un humain (file de revue)" = "\u0645\u062c\u0627\u0644 \u0623\u0648 \u0646\u0645\u0648\u0630\u062c \u064a\u062d\u062a\u0627\u062c \u062a\u0623\u0643\u064a\u062f\u064b\u0627 \u0628\u0634\u0631\u064a\u064b\u0627 (\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629)",
+    "\u00c9tudes incluses (r\u00e8gles, non valid\u00e9 humain)" = "\u0627\u0644\u062f\u0631\u0627\u0633\u0627\u062a \u0627\u0644\u0645\u0634\u0645\u0648\u0644\u0629 (\u0642\u0648\u0627\u0639\u062f\u060c \u062f\u0648\u0646 \u062a\u062d\u0642\u0642 \u0628\u0634\u0631\u064a)",
+    "All" = "\u0627\u0644\u0643\u0644",
+    "Studies" = "\u062f\u0631\u0627\u0633\u0627\u062a",
+    "Studies with an author affiliated here: " = "\u062f\u0631\u0627\u0633\u0627\u062a \u0644\u0647\u0627 \u0645\u0624\u0644\u0641 \u0645\u0646\u062a\u0633\u0628 \u0647\u0646\u0627: ",
+    "RCC" = "RCC",
+    "Unspecified" = "\u063a\u064a\u0631 \u0645\u062d\u062f\u062f",
+    "Northern" = "\u0627\u0644\u0634\u0645\u0627\u0644",
+    "Western" = "\u0627\u0644\u063a\u0631\u0628",
+    "Central" = "\u0627\u0644\u0648\u0633\u0637",
+    "Eastern" = "\u0627\u0644\u0634\u0631\u0642",
+    "Southern" = "\u0627\u0644\u062c\u0646\u0648\u0628",
+    "high" = "\u0623\u0648\u0644\u0648\u064a\u0629 \u0639\u0627\u0644\u064a\u0629",
+    "medium" = "\u0623\u0648\u0644\u0648\u064a\u0629 \u0645\u062a\u0648\u0633\u0637\u0629",
+    "low" = "\u0623\u0648\u0644\u0648\u064a\u0629 \u0645\u0646\u062e\u0641\u0636\u0629",
+    "immediate" = "\u0641\u0648\u0631\u064a",
+    "weekly" = "\u0623\u0633\u0628\u0648\u0639\u064a",
+    "monthly" = "\u0634\u0647\u0631\u064a",
+    "africa_cdc" = "\u0645\u0631\u0627\u0643\u0632 \u0623\u0641\u0631\u064a\u0642\u064a\u0627 \u0644\u0645\u0643\u0627\u0641\u062d\u0629 \u0627\u0644\u0623\u0645\u0631\u0627\u0636",
+    "moh" = "\u0648\u0632\u0627\u0631\u0627\u062a \u0627\u0644\u0635\u062d\u0629",
+    "rcc" = "\u0645\u0631\u0627\u0643\u0632 \u0627\u0644\u062a\u0639\u0627\u0648\u0646 \u0627\u0644\u0625\u0642\u0644\u064a\u0645\u064a\u0629 (RCC)",
+    "partner" = "\u0627\u0644\u0634\u0631\u0643\u0627\u0621",
+    "analyst" = "\u0627\u0644\u0645\u062d\u0644\u0644\u0648\u0646"),
+  sw = c("VIH/sida" = "VVU/UKIMWI",
+    "Paludisme" = "Malaria",
+    "COVID-19" = "UVIKO-19",
+    "Non pr\u00e9cis\u00e9 (infectieux g\u00e9n\u00e9rique)" = "Haijabainishwa (maambukizi ya jumla)",
+    "Tuberculose" = "Kifua kikuu",
+    "Ebola / filovirus" = "Ebola / filovirus",
+    "H\u00e9patites" = "Homa ya ini",
+    "Fi\u00e8vre de la vall\u00e9e du Rift" = "Homa ya Bonde la Ufa",
+    "Schistosomiase" = "Kichocho",
+    "Grippe" = "Mafua (influenza)",
+    "Chol\u00e9ra" = "Kipindupindu",
+    "Mpox" = "Mpox",
+    "Trypanosomiase" = "Ugonjwa wa kusinzia (trypanosomiasis)",
+    "Lassa" = "Homa ya Lassa",
+    "Typho\u00efde" = "Homa ya matumbo (typhoid)",
+    "Helminthiases" = "Minyoo (helminthiasis)",
+    "M\u00e9ningite" = "Homa ya uti wa mgongo (meningitis)",
+    "Dengue" = "Dengue",
+    "Rougeole" = "Surua",
+    "Polio" = "Polio",
+    "Leishmaniose" = "Leishmaniasis",
+    "Rage" = "Kichaa cha mbwa",
+    "Fi\u00e8vre jaune" = "Homa ya manjano",
+    "Chikungunya" = "Chikungunya",
+    "Zika" = "Zika",
+    "R\u00e9sistance antimicrobienne" = "Usugu wa vimelea dhidi ya dawa",
+    "Peste" = "Tauni",
+    "HPV" = "HPV",
+    "Fi\u00e8vre CCHF" = "Homa ya Crimea-Kongo (CCHF)",
+    "VRS" = "RSV",
+    "Infections respiratoires" = "Maambukizi ya njia ya hewa",
+    "Filariose lymphatique" = "Matende na busha (filariasis)",
+    "Coqueluche" = "Kifaduro",
+    "Onchocercose" = "Onchocerciasis (upofu wa mto)",
+    "Anthrax" = "Kimeta (anthrax)",
+    "Dipht\u00e9rie" = "Dondakoo (diphtheria)",
+    "Trachome" = "Trakoma",
+    "Compartimental / m\u00e9caniste" = "Vyumba / kimekanika",
+    "S\u00e9ries temporelles / pr\u00e9vision" = "Mfululizo wa muda / utabiri",
+    "Apprentissage automatique / IA" = "Kujifunza kwa mashine / AI",
+    "Simulation / sc\u00e9narios" = "Uigaji / hali dhahania",
+    "Agent / individu-centr\u00e9" = "Msingi wa wakala / mtu mmoja mmoja",
+    "\u00c9conomique / d\u00e9cisionnel" = "Kiuchumi / uamuzi",
+    "R\u00e9gression / pr\u00e9diction statistique" = "Rejeshi / utabiri wa kitakwimu",
+    "Phylodynamique / g\u00e9nomique" = "Filodainamiki / jenomiki",
+    "Spatial / cartographie du risque" = "Anga / ramani ya hatari",
+    "Projection de charge / tendances" = "Makadirio ya mzigo / mielekeo",
+    "national" = "Kitaifa",
+    "r\u00e9gional/continental" = "Kikanda/bara",
+    "multi-pays" = "Nchi nyingi",
+    "mondial" = "Ulimwenguni",
+    "non applicable" = "Haihusiki",
+    "en attente (ann\u00e9e cible future)" = "Inasubiri (mwaka lengwa wa baadaye)",
+    "\u00e0 v\u00e9rifier (ann\u00e9e cible atteinte)" = "Ya kuthibitishwa (mwaka lengwa umefika)",
+    "1 Target in the future: to verify later" = "1 Lengo la baadaye: kuthibitishwa baadaye",
+    "2 Target year reached: verify now" = "2 Mwaka lengwa umefika: thibitisha sasa",
+    "3 No target year: not time-bound" = "3 Hakuna mwaka lengwa: haina muda",
+    "Led from Africa (first or last author)" = "Zinazoongozwa kutoka Afrika (mwandishi wa kwanza au wa mwisho)",
+    "African co-author only" = "Mwandishi mwenza wa Afrika pekee",
+    "No African affiliation" = "Hakuna uhusiano wa Afrika",
+    "Unknown" = "Haijulikani",
+    "isol\u00e9" = "Pekee",
+    "couverture partielle" = "Ufunikaji wa sehemu",
+    "couverture solide" = "Ufunikaji imara",
+    "1 \u00e9tude" = "Utafiti 1",
+    "confirmee" = "Imethibitishwa",
+    "partiellement confirmee" = "Imethibitishwa kwa sehemu",
+    "infirmee" = "Imekanushwa",
+    "Enregistrements identifi\u00e9s (Europe PMC, PubMed, 2015 \u00e0 aujourd'hui, sans pr\u00e9prints)" = "Rekodi zilizotambuliwa (Europe PMC, PubMed, 2015 hadi leo, bila machapisho ya awali)",
+    "Doublons retir\u00e9s" = "Marudio yaliyoondolewa",
+    "Enregistrements examin\u00e9s" = "Rekodi zilizochunguzwa",
+    "E2 retract\u00e9e" = "E2 imeondolewa rasmi",
+    "E7 revue ou revue syst\u00e9matique (\u00e0 part, tier T1)" = "E7 mapitio au mapitio ya kimfumo (kando, kiwango T1)",
+    "E6 commentaire, \u00e9ditorial, lettre, actualit\u00e9" = "E6 maoni, tahariri, barua, habari",
+    "E9 r\u00e9sum\u00e9 absent ou inexploitable" = "E9 muhtasari haupo au haufai",
+    "E4 sans cadre africain" = "E4 hakuna muktadha wa Afrika",
+    "E3 maladie non infectieuse" = "E3 ugonjwa usioambukiza",
+    "E5 pas de mod\u00e8le pr\u00e9dictif d\u00e9tect\u00e9" = "E5 hakuna modeli ya utabiri iliyogunduliwa",
+    "Domaine ou mod\u00e8le \u00e0 confirmer par un humain (file de revue)" = "Eneo au modeli ya kuthibitishwa na binadamu (foleni ya mapitio)",
+    "\u00c9tudes incluses (r\u00e8gles, non valid\u00e9 humain)" = "Tafiti zilizojumuishwa (kanuni, bila uthibitisho wa binadamu)",
+    "All" = "Zote",
+    "Studies" = "Tafiti",
+    "Studies with an author affiliated here: " = "Tafiti zenye mwandishi anayehusishwa hapa: ",
+    "RCC" = "RCC",
+    "Unspecified" = "Haijabainishwa",
+    "Northern" = "Kaskazini",
+    "Western" = "Magharibi",
+    "Central" = "Kati",
+    "Eastern" = "Mashariki",
+    "Southern" = "Kusini",
+    "high" = "Kipaumbele cha juu",
+    "medium" = "Kipaumbele cha kati",
+    "low" = "Kipaumbele cha chini",
+    "immediate" = "Mara moja",
+    "weekly" = "Kila wiki",
+    "monthly" = "Kila mwezi",
+    "africa_cdc" = "Africa CDC",
+    "moh" = "Wizara za Afya",
+    "rcc" = "Vituo vya Ushirikiano vya Kanda (RCC)",
+    "partner" = "Washirika",
+    "analyst" = "Wachambuzi")
+)
+SIGT <- list(
+  en = c("aucun crit\u00e8re de transparence" = "no transparency criterion", "\u00e9pid\u00e9mie active/surveill\u00e9e" = "active/monitored outbreak", "dirig\u00e9 depuis l'Afrique" = "led from Africa", "mondial incl. Afrique" = "global incl. Africa", "pathog\u00e8ne prioritaire" = "priority pathogen", "sortie pr\u00e9dictive" = "predictive output", "centr\u00e9 Afrique" = "Africa-centred", "horizon proche" = "near horizon", "preuve" = "evidence", "\u226490 j" = "\u226490 d", "\u226430 j" = "\u226430 d"),
+  fr = NULL,
+  pt = c("aucun crit\u00e8re de transparence" = "nenhum crit\u00e9rio de transpar\u00eancia", "\u00e9pid\u00e9mie active/surveill\u00e9e" = "surto ativo/vigiado", "dirig\u00e9 depuis l'Afrique" = "liderado a partir de \u00c1frica", "mondial incl. Afrique" = "mundial incl. \u00c1frica", "pathog\u00e8ne prioritaire" = "agente patog\u00e9nico priorit\u00e1rio", "sortie pr\u00e9dictive" = "resultado preditivo", "centr\u00e9 Afrique" = "centrado em \u00c1frica", "horizon proche" = "horizonte pr\u00f3ximo", "preuve" = "evid\u00eancia", "\u226490 j" = "\u226490 d", "\u226430 j" = "\u226430 d"),
+  es = c("aucun crit\u00e8re de transparence" = "ning\u00fan criterio de transparencia", "\u00e9pid\u00e9mie active/surveill\u00e9e" = "brote activo/vigilado", "dirig\u00e9 depuis l'Afrique" = "liderado desde \u00c1frica", "mondial incl. Afrique" = "mundial incl. \u00c1frica", "pathog\u00e8ne prioritaire" = "pat\u00f3geno prioritario", "sortie pr\u00e9dictive" = "resultado predictivo", "centr\u00e9 Afrique" = "centrado en \u00c1frica", "horizon proche" = "horizonte cercano", "preuve" = "evidencia", "\u226490 j" = "\u226490 d", "\u226430 j" = "\u226430 d"),
+  ar = c("aucun crit\u00e8re de transparence" = "\u0644\u0627 \u0645\u0639\u064a\u0627\u0631 \u0634\u0641\u0627\u0641\u064a\u0629", "\u00e9pid\u00e9mie active/surveill\u00e9e" = "\u0641\u0627\u0634\u064a\u0629 \u0646\u0634\u0637\u0629/\u0645\u0631\u0635\u0648\u062f\u0629", "dirig\u00e9 depuis l'Afrique" = "\u0628\u0642\u064a\u0627\u062f\u0629 \u0623\u0641\u0631\u064a\u0642\u064a\u0629", "mondial incl. Afrique" = "\u0639\u0627\u0644\u0645\u064a \u0628\u0645\u0627 \u0641\u064a\u0647 \u0623\u0641\u0631\u064a\u0642\u064a\u0627", "pathog\u00e8ne prioritaire" = "\u0645\u0633\u0628\u0628 \u0645\u0631\u0636\u064a \u0630\u0648 \u0623\u0648\u0644\u0648\u064a\u0629", "sortie pr\u00e9dictive" = "\u0645\u062e\u0631\u062c\u0627\u062a \u062a\u0646\u0628\u0624\u064a\u0629", "centr\u00e9 Afrique" = "\u0645\u062d\u0648\u0631\u0647 \u0623\u0641\u0631\u064a\u0642\u064a\u0627", "horizon proche" = "\u0623\u0641\u0642 \u0642\u0631\u064a\u0628", "preuve" = "\u0623\u062f\u0644\u0629", "\u226490 j" = "\u226490 \u064a\u0648\u0645\u064b\u0627", "\u226430 j" = "\u226430 \u064a\u0648\u0645\u064b\u0627"),
+  sw = c("aucun crit\u00e8re de transparence" = "hakuna kigezo cha uwazi", "\u00e9pid\u00e9mie active/surveill\u00e9e" = "mlipuko unaoendelea/unaofuatiliwa", "dirig\u00e9 depuis l'Afrique" = "unaoongozwa kutoka Afrika", "mondial incl. Afrique" = "ulimwengu pamoja na Afrika", "pathog\u00e8ne prioritaire" = "kimelea cha kipaumbele", "sortie pr\u00e9dictive" = "matokeo ya utabiri", "centr\u00e9 Afrique" = "unaolenga Afrika", "horizon proche" = "upeo wa karibu", "preuve" = "ushahidi", "\u226490 j" = "\u2264siku 90", "\u226430 j" = "\u2264siku 30")
+)
+## <<< LABELS
 
 expl <- function(d) {
   if (!nrow(d)) return(data.frame(id = integer(), country1 = character()))
@@ -192,6 +810,28 @@ ui <- dashboardPage(title = "PREIS-Modeling", skin = "blue",
     )))
 
 server <- function(input, output, session) {
+  # ---- langue des DONNEES (maladies, classes, statuts, graphiques) : cote serveur, car les graphiques sont des images
+  lang <- reactive({ l <- input$ui_lang; if (is.null(l) || !l %in% LANGS) "en" else l })
+  tv <- function(x, l = lang()) { m <- TRX[[l]]; x <- as.character(x); o <- unname(m[x]); ifelse(is.na(o) | is.na(x), x, o) }
+  # graphiques (images) : l'arabe exige une police avec mise en forme des lettres absente du serveur -> libelles anglais dans les images, arabe dans tableaux et menus
+  tvp <- function(x) tv(x, if (lang() == "ar") "en" else lang())
+  trs <- function(x) { m <- SIGT[[lang()]]; if (is.null(m)) return(x); for (k in names(m)) x <- gsub(k, m[[k]], x, fixed = TRUE); x }
+  lcol <- function() setNames(LCOL, tvp(names(LCOL)))
+  rcol <- function() setNames(rcc_colors, tvp(names(rcc_colors)))
+  vcol <- function() setNames(VCOL, tvp(names(VCOL)))
+  observeEvent(lang(), {   # libelles des menus (les valeurs restent celles des donnees : les filtres ne changent pas)
+    lab <- function(raw) { raw <- unique(raw[nzchar(raw) & !is.na(raw)]); raw <- raw[order(tv(raw))]; c(setNames("All", tv("All")), setNames(raw, tv(raw))) }
+    sel <- function(id) { s <- isolate(input[[id]]); if (is.null(s)) "All" else s }
+    updateSelectInput(session, "f_path", choices = lab(reg$pathogen_v2), selected = sel("f_path"))
+    updateSelectInput(session, "f_scope", choices = lab(reg$geo_scope_v2), selected = sel("f_scope"))
+    updateSelectInput(session, "f_rcc", choices = lab(ref$rcc), selected = sel("f_rcc"))
+    updateSelectInput(session, "a_rcc", choices = lab(ref$rcc), selected = sel("a_rcc"))
+    updateSelectInput(session, "a_path", choices = lab(alerts$pathogen), selected = sel("a_path"))
+    aud <- c("africa_cdc", "moh", "rcc", "partner", "analyst"); lv <- c("low", "medium", "high"); tr <- c("immediate", "weekly", "monthly")
+    updateSelectInput(session, "a_aud", choices = setNames(aud, tv(aud)), selected = isolate(input$a_aud))
+    updateSelectInput(session, "a_lvl", choices = setNames(lv, tv(lv)), selected = isolate(input$a_lvl))
+    updateCheckboxGroupInput(session, "a_tier", choices = setNames(tr, tv(tr)), selected = isolate(input$a_tier), inline = TRUE)
+  })
   fd <- reactive({
     d <- reg
     if (!isTRUE(input$f_cand)) d <- d %>% filter(retained)
@@ -207,7 +847,7 @@ server <- function(input, output, session) {
     d
   })
   bar <- function(d, col, fill = "#1A5632", n = 12, flip = TRUE) {
-    d <- d %>% filter(nzchar(.data[[col]])) %>% count(.data[[col]], sort = TRUE) %>% head(n)
+    d <- d %>% filter(nzchar(.data[[col]])); d[[col]] <- tvp(d[[col]]); d <- d %>% count(.data[[col]], sort = TRUE) %>% head(n)
     validate(need(nrow(d) > 0, "-"))
     p <- ggplot(d, aes(reorder(.data[[col]], n), n)) + geom_col(fill = fill) + labs(x = NULL, y = NULL) + th
     if (flip) p + coord_flip() else p
@@ -240,7 +880,7 @@ server <- function(input, output, session) {
 
   output$t_inv <- renderDT({
     d <- fd() %>% mutate(Link = ifelse(nzchar(url), sprintf("<a href='%s' target='_blank'>open</a>", url), "")) %>%
-      transmute(Year = year, Disease = pathogen_v2, Countries = countries_name, Model = model_class_v2, Evidence = evidence_tier, Title = title, Link)
+      transmute(Year = year, Disease = tv(pathogen_v2), Countries = countries_name, Model = tv(model_class_v2), Evidence = evidence_tier, Title = title, Link)
     datatable(d, escape = FALSE, rownames = FALSE, options = list(pageLength = 15, scrollX = TRUE))
   })
 
@@ -256,21 +896,21 @@ server <- function(input, output, session) {
     df$rcc_f <- ifelse(!is.na(df$rcc_ref) & nzchar(df$rcc_ref), df$rcc_ref, ifelse(nzchar(df$rcc_geo), df$rcc_geo, "Unspecified"))
     df$n <- ifelse(is.na(df$n), 0L, as.integer(df$n))
     fill <- unname(rcc_colors[df$rcc_f]); fill[is.na(fill)] <- "#9AA0A6"
-    pop <- paste0("<b>", df$tname, "</b><br/><b>RCC:</b> ", df$rcc_f, "<br/><b>Studies:</b> ", df$n)
+    pop <- paste0("<b>", df$tname, "</b><br/><b>", tv("RCC"), ":</b> ", tv(df$rcc_f), "<br/><b>", tv("Studies"), ":</b> ", df$n)
     m <- m %>% addPolygons(data = p, fillColor = fill, fillOpacity = 0.62, color = "#34495E", weight = 1, smoothFactor = 0.2, popup = pop, group = "RCC") %>%
-      addLegend(position = "bottomleft", colors = unname(rcc_colors), labels = names(rcc_colors), title = "Africa CDC RCC", opacity = 0.9)
+      addLegend(position = "bottomleft", colors = unname(rcc_colors), labels = tv(names(rcc_colors)), title = "Africa CDC RCC", opacity = 0.9)
     pts <- df %>% filter(n > 0) %>% left_join(ref %>% select(country, lat, lon) %>% distinct(country, .keep_all = TRUE), by = c("tname" = "country")) %>% filter(!is.na(lat), !is.na(lon))
     if (nrow(pts) > 0) {
       m <- m %>% addCircleMarkers(lng = pts$lon, lat = pts$lat, radius = pmin(21, pmax(9, 4 + 1.8 * sqrt(pts$n))), fillColor = "#FFFFFF", fillOpacity = 0.93, color = "#1A5632", weight = 2.5,
-                                  popup = paste0("<b>", pts$tname, "</b><br/><b>Studies:</b> ", pts$n), label = paste0(pts$tname, ": ", pts$n), group = "Studies")
+                                  popup = paste0("<b>", pts$tname, "</b><br/><b>", tv("Studies"), ":</b> ", pts$n), label = paste0(pts$tname, ": ", pts$n), group = "Studies")
       m <- m %>% addLabelOnlyMarkers(lng = pts$lon, lat = pts$lat, label = as.character(pts$n), labelOptions = labelOptions(noHide = TRUE, textOnly = TRUE, direction = "center", style = list("color" = "#0F2E1B", "font-size" = "11px", "font-weight" = "800")))
       if (isTRUE(input$show_names)) m <- m %>% addLabelOnlyMarkers(lng = pts$lon, lat = pts$lat - 1.8, label = pts$tname, labelOptions = labelOptions(noHide = TRUE, textOnly = TRUE, direction = "center", style = list("color" = "#0F2E1B", "font-size" = "10px", "font-weight" = "700", "text-shadow" = "0 0 3px #FFFFFF, 0 0 3px #FFFFFF, 0 0 3px #FFFFFF")))
     }
     m
   })
   output$p_rcc <- renderPlot({
-    d <- expl(fd()) %>% left_join(ref, by = c("country1" = "country")) %>% filter(!is.na(rcc), nzchar(rcc)) %>% count(rcc)
-    validate(need(nrow(d) > 0, "-")); ggplot(d, aes(reorder(rcc, n), n, fill = rcc)) + geom_col() + scale_fill_manual(values = rcc_colors, guide = "none") + coord_flip() + labs(x = NULL, y = NULL) + th
+    d <- expl(fd()) %>% left_join(ref, by = c("country1" = "country")) %>% filter(!is.na(rcc), nzchar(rcc)) %>% count(rcc) %>% mutate(rcc = tvp(rcc))
+    validate(need(nrow(d) > 0, "-")); ggplot(d, aes(reorder(rcc, n), n, fill = rcc)) + geom_col() + scale_fill_manual(values = rcol(), guide = "none") + coord_flip() + labs(x = NULL, y = NULL) + th
   })
   output$p_ctry <- renderPlot({ d <- cnt() %>% arrange(desc(n)) %>% head(12); validate(need(nrow(d) > 0, "-")); ggplot(d, aes(reorder(country1, n), n)) + geom_col(fill = "#8B1E2D") + coord_flip() + labs(x = NULL, y = NULL) + th })
 
@@ -279,7 +919,7 @@ server <- function(input, output, session) {
     d <- fd() %>% filter(nzchar(pathogen_v2), evidence_tier %in% tiers) %>%
       mutate(verif = case_when(grepl("^en attente", realization_status) ~ "1 Target in the future: to verify later",
                                grepl("^à vérifier", realization_status) ~ "2 Target year reached: verify now",
-                               TRUE ~ "3 No target year: not time-bound")) %>% count(pathogen_v2, evidence_tier, verif)
+                               TRUE ~ "3 No target year: not time-bound")) %>% count(pathogen_v2, evidence_tier, verif) %>% mutate(pathogen_v2 = tvp(pathogen_v2), verif = tvp(verif))
     validate(need(nrow(d) > 0, "-"))
     ord <- d %>% group_by(pathogen_v2) %>% summarise(s = sum(n)) %>% arrange(desc(s)) %>% head(15)
     d <- d %>% filter(pathogen_v2 %in% ord$pathogen_v2); d$pathogen_v2 <- factor(d$pathogen_v2, levels = rev(ord$pathogen_v2)); d$evidence_tier <- factor(d$evidence_tier, levels = tiers)
@@ -296,31 +936,31 @@ server <- function(input, output, session) {
       scale_fill_manual(values = c(T0 = "#B8C0BE", T1 = "#95A5A6", T2 = "#F0B323", T3 = "#2E8B57", T4 = "#1A5632"), guide = "none") + scale_y_continuous(expand = expansion(mult = c(0, 0.15))) + labs(x = NULL, y = NULL) + th
   })
   output$p_evbub <- renderPlot({
-    d <- fd() %>% filter(nzchar(pathogen_v2), nzchar(model_class_v2)) %>% group_by(pathogen_v2, model_class_v2) %>% summarise(n = n(), hi = mean(evidence_tier %in% c("T3", "T4")), .groups = "drop")
+    d <- fd() %>% filter(nzchar(pathogen_v2), nzchar(model_class_v2)) %>% group_by(pathogen_v2, model_class_v2) %>% summarise(n = n(), hi = mean(evidence_tier %in% c("T3", "T4")), .groups = "drop") %>% mutate(pathogen_v2 = tvp(pathogen_v2), model_class_v2 = tvp(model_class_v2))
     validate(need(nrow(d) > 0, "-"))
     tp <- d %>% group_by(pathogen_v2) %>% summarise(s = sum(n)) %>% arrange(desc(s)) %>% head(12) %>% pull(pathogen_v2)
     d <- d %>% filter(pathogen_v2 %in% tp); d$pathogen_v2 <- factor(d$pathogen_v2, levels = rev(tp))
     ggplot(d, aes(model_class_v2, pathogen_v2, size = n, fill = hi)) + geom_point(shape = 21, color = "#34495E", stroke = 0.6) +
-      scale_size_area(max_size = 16, breaks = c(1, 5, 15, 30), name = "Studies") + scale_fill_gradient(low = "#F0B323", high = "#1A5632", limits = c(0, 1), labels = percent, name = "T3+") +
+      scale_size_area(max_size = 16, breaks = c(1, 5, 15, 30), name = tvp("Studies")) + scale_fill_gradient(low = "#F0B323", high = "#1A5632", limits = c(0, 1), labels = percent, name = "T3+") +
       labs(x = NULL, y = NULL) + th + theme(axis.text.x = element_text(angle = 30, hjust = 1), legend.position = "right")
   })
 
   output$t_pred <- renderDT({
-    d <- fd() %>% transmute(Disease = pathogen_v2, Countries = countries_name, `Target year` = target_year_v2, Evidence = evidence_tier, Status = realization_status, Title = title)
+    d <- fd() %>% transmute(Disease = tv(pathogen_v2), Countries = countries_name, `Target year` = target_year_v2, Evidence = evidence_tier, Status = tv(realization_status), Title = title)
     datatable(d, rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE))
   })
   output$p_real <- renderPlot(bar(fd(), "realization_status", "#F0B323", 8))
   output$p_target <- renderPlot({ d <- fd() %>% filter(nzchar(target_year_v2)) %>% mutate(t = as.character(as.integer(as.numeric(target_year_v2)))) %>% count(t); validate(need(nrow(d) > 0, "-")); ggplot(d, aes(t, n)) + geom_col(fill = "#2980B9") + labs(x = NULL, y = NULL) + th })
 
   output$p_heat <- renderPlot({
-    d <- expl(fd()) %>% filter(nzchar(pathogen_v2)) %>% count(pathogen_v2, country1)
+    d <- expl(fd()) %>% filter(nzchar(pathogen_v2)) %>% count(pathogen_v2, country1) %>% mutate(pathogen_v2 = tvp(pathogen_v2))
     validate(need(nrow(d) > 0, "-"))
     tp <- d %>% group_by(pathogen_v2) %>% summarise(s = sum(n)) %>% arrange(desc(s)) %>% head(12) %>% pull(pathogen_v2)
     tc <- d %>% group_by(country1) %>% summarise(s = sum(n)) %>% arrange(desc(s)) %>% head(15) %>% pull(country1)
     d <- d %>% filter(pathogen_v2 %in% tp, country1 %in% tc)
     ggplot(d, aes(country1, pathogen_v2, fill = n)) + geom_tile(color = "white") + geom_text(aes(label = n), size = 3.4) + scale_fill_gradient(low = "#E8F3EC", high = "#1A5632", guide = "none") + labs(x = NULL, y = NULL) + th + theme(axis.text.x = element_text(angle = 50, hjust = 1))
   })
-  output$t_cov <- renderDT(datatable(cov %>% rename(Disease = pathogene, Country = pays, Studies = etudes, `Coverage state` = etat_couverture), rownames = FALSE, options = list(pageLength = 12, scrollX = TRUE)))
+  output$t_cov <- renderDT(datatable(cov %>% mutate(pathogene = tv(pathogene), etat_couverture = tv(etat_couverture)) %>% rename(Disease = pathogene, Country = pays, Studies = etudes, `Coverage state` = etat_couverture), rownames = FALSE, options = list(pageLength = 12, scrollX = TRUE)))
   output$p_scope <- renderPlot(bar(fd(), "geo_scope_v2", "#8B1E2D", 6))
   lead <- reactive(fd() %>% mutate(lead = case_when(africa_led == "True" ~ "Led from Africa (first or last author)",
                                                  no_african_affiliation == "True" ~ "No African affiliation",
@@ -330,14 +970,14 @@ server <- function(input, output, session) {
   output$a3 <- renderValueBox({ d <- lead(); valueBox(sprintf("%.0f %%", 100 * mean(d$lead == "No African affiliation")), "No African affiliation", icon = icon("triangle-exclamation"), color = "red") })
   LCOL <- c("Led from Africa (first or last author)" = "#1A5632", "African co-author only" = "#F6C85F", "No African affiliation" = "#B3261E", "Unknown" = "#B8C0BE")
   output$p_led <- renderPlot({
-    d <- lead() %>% filter(nzchar(pathogen_v2)) %>% count(pathogen_v2, lead); validate(need(nrow(d) > 0, "-"))
+    d <- lead() %>% filter(nzchar(pathogen_v2)) %>% count(pathogen_v2, lead) %>% mutate(pathogen_v2 = tvp(pathogen_v2), lead = tvp(lead)); validate(need(nrow(d) > 0, "-"))
     top <- d %>% group_by(pathogen_v2) %>% summarise(s = sum(n)) %>% arrange(desc(s)) %>% head(10) %>% pull(pathogen_v2)
     ggplot(d %>% filter(pathogen_v2 %in% top), aes(factor(pathogen_v2, levels = rev(top)), n, fill = lead)) + geom_col(position = "fill") + coord_flip() +
-      scale_fill_manual(values = LCOL, name = NULL) + scale_y_continuous(labels = percent) + labs(x = NULL, y = NULL) + th + theme(legend.position = "bottom", legend.text = element_text(size = 8)) + guides(fill = guide_legend(nrow = 2))
+      scale_fill_manual(values = lcol(), name = NULL) + scale_y_continuous(labels = percent) + labs(x = NULL, y = NULL) + th + theme(legend.position = "bottom", legend.text = element_text(size = 8)) + guides(fill = guide_legend(nrow = 2))
   })
   output$p_led_year <- renderPlot({
-    d <- lead() %>% filter(!is.na(year)) %>% count(year, lead); validate(need(nrow(d) > 0, "-"))
-    ggplot(d, aes(factor(year), n, fill = lead)) + geom_col(position = "fill") + scale_fill_manual(values = LCOL, name = NULL) + scale_y_continuous(labels = percent) + labs(x = NULL, y = NULL) + th + theme(legend.position = "bottom")
+    d <- lead() %>% filter(!is.na(year)) %>% count(year, lead) %>% mutate(lead = tvp(lead)); validate(need(nrow(d) > 0, "-"))
+    ggplot(d, aes(factor(year), n, fill = lead)) + geom_col(position = "fill") + scale_fill_manual(values = lcol(), name = NULL) + scale_y_continuous(labels = percent) + labs(x = NULL, y = NULL) + th + theme(legend.position = "bottom")
   })
   output$map_mod <- renderLeaflet({
     m <- leaflet(options = leafletOptions(minZoom = 3, maxZoom = 6)) %>% fitBounds(-20, -36, 54, 38) %>% setMaxBounds(-30, -42, 66, 44)
@@ -349,10 +989,10 @@ server <- function(input, output, session) {
     if (!nrow(pts)) return(m)
     col <- unname(rcc_colors[pts$rcc]); col[is.na(col)] <- "#9AA0A6"
     m %>% addCircleMarkers(lng = pts$lon, lat = pts$lat, radius = pmin(30, pmax(7, 3 + 1.1 * sqrt(pts$n))), fillColor = col, fillOpacity = 0.85, color = "#263238", weight = 1,
-                           popup = paste0("<b>", pts$country, "</b><br/>Studies with an author affiliated here: ", pts$n), label = paste0(pts$country, ": ", pts$n)) %>%
-      addLegend(position = "bottomleft", colors = unname(rcc_colors), labels = names(rcc_colors), title = "Africa CDC RCC", opacity = 0.9)
+                           popup = paste0("<b>", pts$country, "</b><br/>", tv("Studies with an author affiliated here: "), pts$n), label = paste0(pts$country, ": ", pts$n)) %>%
+      addLegend(position = "bottomleft", colors = unname(rcc_colors), labels = tv(names(rcc_colors)), title = "Africa CDC RCC", opacity = 0.9)
   })
-  output$t_prisma <- renderDT(datatable(prisma %>% rename(Step = etape, N = n), rownames = FALSE, options = list(dom = "t", pageLength = 20, ordering = FALSE)))
+  output$t_prisma <- renderDT(datatable(prisma %>% mutate(etape = tv(etape)) %>% rename(Step = etape, N = n), rownames = FALSE, options = list(dom = "t", pageLength = 20, ordering = FALSE)))
 
   observeEvent(input$a_aud, {
     a <- AUD[[input$a_aud]]; updateCheckboxGroupInput(session, "a_tier", selected = a$t); updateSelectInput(session, "a_lvl", selected = a$l)
@@ -367,17 +1007,17 @@ server <- function(input, output, session) {
     }
     d %>% arrange(desc(score))
   })
-  output$t_alr <- renderDT(datatable(al() %>% transmute(Priority = priority_level, Disease = pathogen, Countries = countries, Evidence = evidence_tier, Title = title), rownames = FALSE, options = list(pageLength = 8, scrollX = TRUE)))
+  output$t_alr <- renderDT(datatable(al() %>% transmute(Priority = tv(priority_level), Disease = tv(pathogen), Countries = countries, Evidence = evidence_tier, Title = title), rownames = FALSE, options = list(pageLength = 8, scrollX = TRUE)))
   output$mail_prev <- renderUI({
     d <- head(al(), 3)
     if (!nrow(d)) return(tags$p("-"))
     cards <- lapply(seq_len(nrow(d)), function(i) {
       r <- d[i, ]; col <- if (r$priority_level == "high") "#b42318" else "#b54708"
       tags$div(style = paste0("border-left:4px solid ", col, ";padding:8px 12px;margin:8px 0;background:#fafafa"),
-        tags$div(style = paste0("font-size:12px;font-weight:bold;color:", col), paste(LVL_FR[[r$priority_level]], "·", r$pathogen)),
+        tags$div(style = paste0("font-size:12px;font-weight:bold;color:", col), paste(tv(r$priority_level), "·", tv(r$pathogen))),
         tags$div(style = "font-size:14px;margin:2px 0", tags$a(href = r$url, target = "_blank", r$title)),
-        tags$div(style = "font-size:12px;color:#333", paste0(r$countries, " · ", r$model_class, " · ", r$evidence_tier)),
-        tags$div(style = "font-size:11px;color:#555;font-style:italic", r$signal_detail))
+        tags$div(style = "font-size:12px;color:#333", paste0(r$countries, " · ", tv(r$model_class), " · ", r$evidence_tier)),
+        tags$div(style = "font-size:11px;color:#555;font-style:italic", trs(r$signal_detail)))
     })
     tagList(tags$div(class = "no-tr", style = "font-size:12px;color:#555", paste0("[PREIS-Modeling] ", nrow(al()), " · ", input$a_aud)), cards,
             tags$p(style = "font-size:11px;color:#555", CAV), tags$p(style = "font-size:11px;color:#b54708", "Sending is disabled (simulation). This is a preview, nothing was sent."))
@@ -388,10 +1028,10 @@ server <- function(input, output, session) {
   output$b3 <- renderValueBox(valueBox(sum(btE$ratio < 1, na.rm = TRUE), "Overestimates (ratio below 1)", color = "red"))
   output$p_bt <- renderPlot({
     validate(need(nrow(btE) > 0, "-"))
-    d <- btE %>% arrange(ratio) %>% mutate(id = factor(record_id, levels = record_id))
-    ggplot(d, aes(id, ratio, fill = verdict)) + geom_col() + geom_hline(yintercept = 1, linetype = 2) + scale_fill_manual(values = VCOL, drop = FALSE) + labs(x = NULL, y = NULL, fill = NULL) + th + theme(axis.text.x = element_text(angle = 60, hjust = 1))
+    d <- btE %>% arrange(ratio) %>% mutate(id = factor(record_id, levels = record_id), verdict = tvp(verdict))
+    ggplot(d, aes(id, ratio, fill = verdict)) + geom_col() + geom_hline(yintercept = 1, linetype = 2) + scale_fill_manual(values = vcol(), drop = FALSE) + labs(x = NULL, y = NULL, fill = NULL) + th + theme(axis.text.x = element_text(angle = 60, hjust = 1))
   })
-  output$t_bt <- renderDT(datatable(btE %>% transmute(ID = record_id, Country = country, Model = model_class, Group = group_id, Predicted = point, Observed = observed, Ratio = round(ratio, 2), Days = horizon_days, Verdict = verdict), rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE)))
+  output$t_bt <- renderDT(datatable(btE %>% transmute(ID = record_id, Country = country, Model = model_class, Group = group_id, Predicted = point, Observed = observed, Ratio = round(ratio, 2), Days = horizon_days, Verdict = tv(verdict)), rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE)))
 
   output$dl_reg <- downloadHandler("preis_modeling_studies.csv", function(f) write_csv(fd(), f))
   output$dl_alr <- downloadHandler("preis_modeling_alerts.csv", function(f) write_csv(al(), f))
