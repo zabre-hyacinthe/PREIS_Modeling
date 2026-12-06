@@ -1,15 +1,15 @@
 {
- "universe_articles": 3647,
+ "universe_articles": 3649,
  "duplicates_removed": 5,
  "v1_rows": 0,
- "v2_predictive_models": 1917,
- "v2_in_scope_infectious": 1682,
- "v2_core_africa_infectious": 1291,
+ "v2_predictive_models": 1918,
+ "v2_in_scope_infectious": 1683,
+ "v2_core_africa_infectious": 1292,
  "v1_in_v2_core": 0,
  "v1_not_in_v2_scope": 0,
- "v2_core_not_in_v1": 1291,
+ "v2_core_not_in_v1": 1292,
  "by_class": {
-  "Compartimental / mécaniste": 598,
+  "Compartimental / mécaniste": 599,
   "Apprentissage automatique / IA": 252,
   "Séries temporelles / prévision": 212,
   "Simulation / scénarios": 201,
@@ -38,13 +38,13 @@
   "Typhoïde": 16
  },
  "by_geo_scope": {
-  "national": 989,
+  "national": 990,
   "régional/continental": 328,
   "multi-pays": 235,
   "mondial": 130
  },
  "by_year": {
-  "2026": 221,
+  "2026": 222,
   "2025": 213,
   "2024": 176,
   "2021": 169,
@@ -60,17 +60,17 @@
  },
  "input_source": "Europe PMC v3 (auteurs, preprints)",
  "review_status": {
-  "retenu (règles, non validé humain)": 1682,
+  "retenu (règles, non validé humain)": 1683,
   "hors périmètre": 1147,
-  "candidat à revoir (humain)": 813
+  "candidat à revoir (humain)": 814
  },
  "by_evidence_tier": {
   "T2": 1070,
-  "T3": 534,
+  "T3": 535,
   "T4": 78
  },
  "by_realization": {
-  "non applicable": 1477,
+  "non applicable": 1478,
   "en attente (année cible future)": 165,
   "à vérifier (année cible atteinte)": 40
  },
@@ -80,7 +80,7 @@
  "target_year_filled": 205,
  "evidence_flags_dist": {
   "0": 975,
-  "1": 541,
+  "1": 542,
   "2": 163,
   "3": 3
  },

@@ -5,8 +5,8 @@ Bershteyn A,17,3,14,VIH/sida,Compartimental / mécaniste; Simulation / scénario
 White RG,13,0,13,Tuberculose; VIH/sida,Compartimental / mécaniste; Agent / individu-centré; Simulation / scénarios,ZAF; UGA; MWI,2015-2024
 Abu-Raddad LJ,12,0,12,Hépatites; VIH/sida; COVID-19,Compartimental / mécaniste; Simulation / scénarios,EGY; MAR,2015-2025
 Phillips AN,11,8,3,VIH/sida,Économique / décisionnel; Simulation / scénarios,ZAF|ZMB|ZWE; KEN|UGA; MWI,2018-2026
+Barnabas RV,10,0,10,VIH/sida; HPV,Compartimental / mécaniste; Économique / décisionnel,KEN; ZAF; UGA|ZAF,2015-2026
 McCreesh N,10,9,1,Tuberculose; VIH/sida; Paludisme,Agent / individu-centré; Compartimental / mécaniste; Économique / décisionnel,ZAF; UGA,2015-2026
-Barnabas RV,9,0,9,VIH/sida; HPV,Économique / décisionnel; Compartimental / mécaniste,KEN; ZAF; UGA|ZAF,2015-2024
 Selvaraj P,8,3,5,Paludisme,Agent / individu-centré; Simulation / scénarios; Compartimental / mécaniste,TZA; TZA|ZAF,2018-2026
 Sharma M,8,3,5,VIH/sida; HPV,Économique / décisionnel; Compartimental / mécaniste; Agent / individu-centré,KEN; ZAF,2016-2026
 Meyer-Rath G,8,1,7,VIH/sida; Tuberculose; COVID-19,Compartimental / mécaniste; Économique / décisionnel; Simulation / scénarios,ZAF,2016-2026
@@ -599,6 +599,7 @@ Magdy H,1,1,0,Peste,Spatial / cartographie du risque,EGY,2026-2026
 Al-Ashaal SA,1,0,1,Peste,Spatial / cartographie du risque,EGY,2026-2026
 Kaijage J,1,1,0,Paludisme,Apprentissage automatique / IA,TZA,2026-2026
 Mkoba E,1,0,1,Paludisme,Apprentissage automatique / IA,TZA,2026-2026
+Klein SB,1,1,0,HPV,Compartimental / mécaniste,KEN,2026-2026
 Fraser K,1,1,0,Fièvre jaune,Compartimental / mécaniste,inconnu,2026-2026
 Gaythorpe KAM,1,0,1,Fièvre jaune,Compartimental / mécaniste,inconnu,2026-2026
 Alohoutade SV,1,1,0,Paludisme,Compartimental / mécaniste,BEN|ZAF,2026-2026
