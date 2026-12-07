@@ -1,9 +1,9 @@
 {
- "universe_articles": 3649,
+ "universe_articles": 3651,
  "duplicates_removed": 5,
  "v1_rows": 0,
- "v2_predictive_models": 1918,
- "v2_in_scope_infectious": 1683,
+ "v2_predictive_models": 1919,
+ "v2_in_scope_infectious": 1684,
  "v2_core_africa_infectious": 1292,
  "v1_in_v2_core": 0,
  "v1_not_in_v2_scope": 0,
@@ -13,7 +13,7 @@
   "Apprentissage automatique / IA": 252,
   "Séries temporelles / prévision": 212,
   "Simulation / scénarios": 201,
-  "Agent / individu-centré": 131,
+  "Agent / individu-centré": 132,
   "Économique / décisionnel": 121,
   "Spatial / cartographie du risque": 66,
   "Régression / prédiction statistique": 48,
@@ -30,7 +30,7 @@
   "Hépatites": 37,
   "Schistosomiase": 31,
   "Trypanosomiase": 29,
-  "Choléra": 26,
+  "Choléra": 27,
   "Mpox": 25,
   "Grippe": 24,
   "Fièvre de la vallée du Rift": 22,
@@ -38,13 +38,13 @@
   "Typhoïde": 16
  },
  "by_geo_scope": {
-  "national": 990,
+  "national": 991,
   "régional/continental": 328,
   "multi-pays": 235,
   "mondial": 130
  },
  "by_year": {
-  "2026": 222,
+  "2026": 223,
   "2025": 213,
   "2024": 176,
   "2021": 169,
@@ -60,17 +60,17 @@
  },
  "input_source": "Europe PMC v3 (auteurs, preprints)",
  "review_status": {
-  "retenu (règles, non validé humain)": 1683,
-  "hors périmètre": 1147,
+  "retenu (règles, non validé humain)": 1684,
+  "hors périmètre": 1148,
   "candidat à revoir (humain)": 814
  },
  "by_evidence_tier": {
   "T2": 1070,
-  "T3": 535,
+  "T3": 536,
   "T4": 78
  },
  "by_realization": {
-  "non applicable": 1478,
+  "non applicable": 1479,
   "en attente (année cible future)": 165,
   "à vérifier (année cible atteinte)": 40
  },
@@ -80,7 +80,7 @@
  "target_year_filled": 205,
  "evidence_flags_dist": {
   "0": 975,
-  "1": 542,
+  "1": 543,
   "2": 163,
   "3": 3
  },
