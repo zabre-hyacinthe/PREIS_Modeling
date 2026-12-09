@@ -1,8 +1,8 @@
 {
- "universe_articles": 3651,
+ "universe_articles": 3652,
  "duplicates_removed": 5,
  "v1_rows": 0,
- "v2_predictive_models": 1919,
+ "v2_predictive_models": 1920,
  "v2_in_scope_infectious": 1684,
  "v2_core_africa_infectious": 1292,
  "v1_in_v2_core": 0,
@@ -61,7 +61,7 @@
  "input_source": "Europe PMC v3 (auteurs, preprints)",
  "review_status": {
   "retenu (règles, non validé humain)": 1684,
-  "hors périmètre": 1148,
+  "hors périmètre": 1149,
   "candidat à revoir (humain)": 814
  },
  "by_evidence_tier": {
