@@ -1,5 +1,5 @@
 {
- "universe_articles": 3652,
+ "universe_articles": 3654,
  "duplicates_removed": 5,
  "v1_rows": 0,
  "v2_predictive_models": 1920,
@@ -44,7 +44,7 @@
   "mondial": 130
  },
  "by_year": {
-  "2026": 223,
+  "2026": 222,
   "2025": 213,
   "2024": 176,
   "2021": 169,
@@ -56,12 +56,12 @@
   "2018": 90,
   "2015": 82,
   "2017": 79,
-  "2027": 2
+  "2027": 3
  },
  "input_source": "Europe PMC v3 (auteurs, preprints)",
  "review_status": {
   "retenu (règles, non validé humain)": 1684,
-  "hors périmètre": 1149,
+  "hors périmètre": 1151,
   "candidat à revoir (humain)": 814
  },
  "by_evidence_tier": {
