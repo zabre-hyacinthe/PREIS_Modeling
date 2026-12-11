@@ -91,12 +91,25 @@ jobs:
 
       - name: Collecte Europe PMC (incrementale)
         run: |
+          # Code de sortie 3 = Europe PMC indisponible (503...) : 3 tentatives espacees de 5 min ; si la panne dure, on continue avec la base precedente (avertissement, pas d'echec).
           if [ "${{ github.event.inputs.full_refresh }}" = "true" ] || [ ! -f results/articles_v3_raw.csv ]; then
-            python tracker/fetch_europepmc.py --start 2015-01-01
+            ARGS="--start 2015-01-01"
           else
             S="${{ github.event.inputs.since }}"; [ -z "$S" ] && S="$(date -u -d '30 days ago' +%F)"
-            python tracker/fetch_europepmc.py --since "$S"
+            ARGS="--since $S"
           fi
+          rc=0
+          for i in 1 2 3; do
+            rc=0; python tracker/fetch_europepmc.py $ARGS || rc=$?
+            [ "$rc" -ne 3 ] && break
+            [ "$i" -lt 3 ] && { echo "Europe PMC indisponible (tentative $i/3), nouvel essai dans 5 min"; sleep 300; }
+          done
+          if [ "$rc" -eq 3 ] && [ "${ARGS#--start}" != "$ARGS" ]; then
+            echo "::error::Europe PMC indisponible pendant une collecte complete : on n'ecrase pas la base avec des donnees partielles."; exit 1
+          elif [ "$rc" -eq 3 ]; then
+            echo "::warning::Europe PMC indisponible apres 3 tentatives : base precedente conservee, rattrapage au prochain passage (fenetre de 30 jours)."
+            echo "### Attention : Europe PMC indisponible, collecte non mise a jour aujourd'hui." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
 
       - name: Classification, preuve, registre
         run: |

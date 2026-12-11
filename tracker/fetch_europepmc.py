@@ -25,14 +25,25 @@ def build_queries(start, since, sources=True):
     date = "FIRST_PDATE:[%s TO %s]" % (since or start or pr["date_from"], dt.date.today().isoformat())
     return [" AND ".join(q(pr["blocks"][b]) for b in ("modeling", "disease", "africa")) + " AND " + date + " AND SRC:MED"]
 
-def get(url, tries=5):
+class SourceDown(RuntimeError):
+    """Europe PMC indisponible (503, delai depasse...) apres tous les essais : panne du service, pas une erreur de code."""
+
+WAITS = [5, 15, 45, 90, 180]   # secondes entre essais : ~5,6 min au total (un 503 dure souvent quelques minutes)
+
+def get(url, tries=len(WAITS) + 1):
+    last = None
     for k in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "PREIS-Modeling/3.0 (Africa CDC; contact: hub)"})
             with urllib.request.urlopen(req, timeout=60) as r: return json.loads(r.read().decode("utf-8"))
         except Exception as e:
-            wait = 2 ** k; print("  retry", k + 1, e, "attente", wait, "s", file=sys.stderr); time.sleep(wait)
-    raise RuntimeError("echec reseau apres %d essais : %s" % (tries, url))
+            last = e
+            if k == tries - 1: break
+            wait = WAITS[min(k, len(WAITS) - 1)]
+            ra = getattr(e, "headers", None) and e.headers.get("Retry-After")   # respecte Retry-After s'il est donne
+            if ra and str(ra).isdigit(): wait = min(max(wait, int(ra)), 300)
+            print("  retry", k + 1, e, "attente", wait, "s", file=sys.stderr); time.sleep(wait)
+    raise SourceDown("echec reseau apres %d essais : %s (%s)" % (tries, url[:120] + "...", last))
 
 def _j(sep, xs):
     """Joint seulement des chaines (Europe PMC renvoie parfois null dans les listes)."""
@@ -70,12 +81,15 @@ def main():
     if os.path.exists(outcsv):   # incremental : on garde l'existant
         import pandas as pd
         for r in pd.read_csv(outcsv, dtype=str, keep_default_na=False).to_dict("records"): seen[(r["source"], r["epmc_id"])] = r
-    n_new = 0; n_err = 0
+    n_new = 0; n_err = 0; degraded = None
     for qi, q in enumerate(build_queries(a.start, a.since)):
         cursor = "*"
         while True:
             url = BASE + "?" + urllib.parse.urlencode(dict(query=q, resultType="core", pageSize=a.page, cursorMark=cursor, format="json"))
-            j = get(url); res = (j.get("resultList") or {}).get("result") or []
+            try: j = get(url)
+            except SourceDown as e:
+                degraded = str(e); break
+            res = (j.get("resultList") or {}).get("result") or []
             for rec in res:
                 jf.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 try: d = parse_record(rec)
@@ -88,11 +102,17 @@ def main():
             print("requete %d : %d recus, total unique %d" % (qi + 1, len(res), len(seen)), flush=True)
             if not res or not nxt or nxt == cursor or len(seen) >= a.max: break
             cursor = nxt; time.sleep(0.4)
+        if degraded: break
     jf.close()
+    if degraded and not seen:   # rien a ecrire : pas de base existante (premiere collecte) -> vraie erreur
+        raise SystemExit("Europe PMC indisponible et aucune base existante : %s" % degraded)
     rows = list(seen.values()); cols = list(rows[0].keys()) if rows else []
     with open(outcsv, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
     if n_err > max(5, 0.005 * max(len(rows), 1)): raise SystemExit("trop de notices illisibles : %d" % n_err)
+    if degraded:   # base existante conservee : la fenetre incrementale de 30 jours rattrapera au prochain passage
+        print("::warning::Europe PMC indisponible : collecte incomplete, base precedente conservee (%d articles, %d nouveaux). %s" % (len(rows), n_new, degraded))
+        raise SystemExit(3)
     print("OK : %d articles (%d nouveaux) -> %s" % (len(rows), n_new, outcsv))
 
 if __name__ == "__main__": main()
