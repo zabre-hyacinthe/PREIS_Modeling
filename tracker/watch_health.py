@@ -66,12 +66,27 @@ def check(now):
     return codes, lines, ids, n_sent
 
 
+def _html(subject, body):
+    """Version HTML de la notification proprietaire, meme charte que les e-mails d'alerte (texte brut conserve en alternative)."""
+    import html as H
+    dash = (os.environ.get("PREIS_DASHBOARD_URL", "").strip() or "https://zrhyacinthepreis26.shinyapps.io/modeling/") if os.environ.get("PREIS_EMAIL_DASH_LINK", "").strip().lower() == "true" else ""
+    rows = "".join("<p style='margin:0 0 6px;font-size:13px;color:#33413A;line-height:1.5'>%s</p>" % H.escape(l) for l in body.splitlines() if l.strip())
+    return ("<div style='background:#F3F6F4;padding:16px 0;font-family:Arial,Helvetica,sans-serif'><table role='presentation' width='100%' cellpadding='0' cellspacing='0'><tr><td align='center'>"
+            "<table role='presentation' width='640' cellpadding='0' cellspacing='0' style='max-width:640px;background:#FFFFFF;border:1px solid #D5DED8'>"
+            "<tr><td style='background:#1A5632;padding:14px 20px;color:#FFFFFF'><b style='font-size:18px'>PREIS-Modeling</b><br><span style='font-size:12px'>Pan-African Real-time Epidemiological Intelligence System &middot; Africa CDC</span></td></tr>"
+            "<tr><td style='padding:18px 20px'><p style='margin:0 0 10px;font-size:15px;color:#0F2E1B'><b>" + H.escape(subject) + "</b></p>" + rows +
+            (("<p style='margin:14px 0 4px'><a href='" + H.escape(dash) + "' style='background:#1A5632;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:5px;font-weight:bold;font-size:14px;display:inline-block'>Open the PREIS-Modeling dashboard</a></p>") if dash else "") + "</td></tr>"
+            "<tr><td style='padding:12px 20px;font-size:11px;color:#5A6B62;border-top:1px solid #D5DED8'>Internal monitoring message (owner only). Africa CDC &middot; PREIS." + (("<br>Dashboard: <a href='" + H.escape(dash) + "' style='color:#1A5632'>" + H.escape(dash) + "</a>") if dash else "") + "</td></tr>"
+            "</table></td></tr></table></div>")
+
+
 def notify(subject, body):
     to = os.environ.get("PREIS_OWNER_EMAIL", "").strip()
     if not (to and os.environ.get("SMTP_USER") and os.environ.get("SMTP_PASS")):
         print("[notification proprietaire non envoyee : PREIS_OWNER_EMAIL ou SMTP absent]"); return False
     try:
         m = EmailMessage(); m["Subject"] = subject; m["From"] = os.environ.get("ALERT_FROM", os.environ["SMTP_USER"]); m["To"] = to; m.set_content(body)
+        m.add_alternative(_html(subject, body), subtype="html")   # meme charte que les alertes (vert PREIS, lien du tableau de bord)
         with smtplib.SMTP_SSL(os.environ.get("SMTP_HOST", "smtp.gmail.com"), int(os.environ.get("SMTP_PORT", "465")), context=ssl.create_default_context()) as s:
             s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"]); s.send_message(m)
         return True

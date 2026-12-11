@@ -93,6 +93,9 @@ def date_long(today, lang):
 
 
 def dash_url():
+    # Lien du tableau de bord dans les e-mails : DESACTIVE par defaut (decision du 11 dec. 2026).
+    # Pour le reactiver : variable de depot PREIS_EMAIL_DASH_LINK = true (et PREIS_DASHBOARD_URL renseignee) ; voir aussi les workflows.
+    if os.environ.get("PREIS_EMAIL_DASH_LINK", "").strip().lower() != "true": return ""
     u = os.environ.get("PREIS_DASHBOARD_URL", "").strip()
     return u if u.startswith("http") else ""
 
@@ -112,7 +115,7 @@ def build_message_fr(N, p, today, contact):
     btn = ("<p style='margin:14px 0 4px'><a href='" + html.escape(dash) + "' style='background:#1A5632;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:5px;font-weight:bold;font-size:14px;display:inline-block'>Ouvrir le tableau de bord PREIS-Modeling</a></p>") if dash else ""
     more = ("<p style='font-size:13px;color:#333;margin:6px 0'><b>+ %d autre(s) publication(s)</b> non listée(s) ici%s.</p>" % (
         extra, (" : <a href='" + html.escape(dash) + "'>voir la liste complète dans le tableau de bord</a>") if dash else "")) if extra > 0 else ""
-    pre = "%d nouvelle(s) publication(s) de modélisation%s. Liste complète dans le tableau de bord." % (len(N), (" dont %d priorité haute" % n_hi) if n_hi else "")
+    pre = "%d nouvelle(s) publication(s) de modélisation%s.%s" % (len(N), (" dont %d priorité haute" % n_hi) if n_hi else "", " Liste complète dans le tableau de bord." if dash else "")
     foot_dash = ("<br>Tableau de bord : <a href='" + html.escape(dash) + "'>" + html.escape(dash) + "</a>") if dash else ""
     lead = ("Voici ce que le suivi a repéré pour vous : <b>%d nouvelle(s) publication(s)</b>%s." % (len(N), (", dont <b>%d à priorité haute</b>" % n_hi) if n_hi else "")) + \
            ((" Les %d plus prioritaires sont listées ci-dessous." % len(shown)) if extra > 0 else "")
@@ -127,7 +130,7 @@ def build_message_fr(N, p, today, contact):
             "Une prédiction isolée ne vaut pas une prédiction confirmée par plusieurs groupes ni par les observations.<br>" + html.escape(crit) + "<br>"
             "Pour modifier vos critères ou vous désabonner, répondez à ce message" + ((" ou écrivez à " + html.escape(contact)) if contact else "") + ". Africa CDC · PREIS." + foot_dash + "</div></div>")
     lines = ["PREIS-Modeling — %s" % date_long(today, "fr"), ""] + ["- [%s] %s | %s | preuve %s | %s" % (LVL_FR.get(r.priority_level, ""), r.pathogen, r.title, r.evidence_tier, r.url) for r in shown.itertuples()] + \
-            (["", "+ %d autre(s) publication(s) dans le tableau de bord." % extra] if extra > 0 else []) + \
+            (["", ("+ %d autre(s) publication(s) dans le tableau de bord." if dash else "+ %d autre(s) publication(s) non listée(s) ici.") % extra] if extra > 0 else []) + \
             ["", "Chaque ligne est une publication, pas un foyer ni une recommandation. Classification non validée par des humains.", crit] + (["Tableau de bord : " + dash] if dash else [])
     return subject, body, "\n".join(lines)
 
@@ -207,7 +210,7 @@ def build_message_en(N, p, today, contact):
     btn = ("<p style='margin:16px 0 4px'><a href='" + html.escape(dash) + "' style='background:" + GREEN + ";color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:5px;font-weight:bold;font-size:14px;display:inline-block'>Open the PREIS-Modeling dashboard</a></p>") if dash else ""
     more = ("<tr><td style='padding:0 0 12px 0;font-size:13px;color:#33413A'><b>+ %d more publication%s</b> not listed here%s.</td></tr>" % (
         extra, "" if extra == 1 else "s", (": <a href='" + html.escape(dash) + "' style='color:" + GREEN + "'>see the full list in the dashboard</a>") if dash else "")) if extra > 0 else ""
-    pre = "%d new modelling publication%s%s. Full list in the dashboard." % (len(N), plural, (", %d high priority" % n_hi) if n_hi else "")
+    pre = "%d new modelling publication%s%s.%s" % (len(N), plural, (", %d high priority" % n_hi) if n_hi else "", " Full list in the dashboard." if dash else "")
     foot_dash = ("<br>Dashboard: <a href='" + html.escape(dash) + "' style='color:" + GREEN + "'>" + html.escape(dash) + "</a>") if dash else ""
     lead = "Here is what the tracker flagged for you: <b>%d new publication%s</b>%s." % (len(N), plural, (", of which <b>%d high priority</b>" % n_hi) if n_hi else "") + \
            ((" The %d highest-priority items are listed below." % len(shown)) if extra > 0 else "")
@@ -227,7 +230,7 @@ def build_message_en(N, p, today, contact):
             "<b>not yet validated by humans</b>; the evidence level is read from the abstract. A single prediction is not worth a prediction confirmed by several independent groups or by observed data.<br>" + html.escape(crit) + "<br>"
             "To change your settings or unsubscribe, reply to this message" + ((" or write to " + html.escape(contact)) if contact else "") + ". Africa CDC &middot; PREIS." + foot_dash + "</div></td></tr></table></td></tr></table></div>")
     lines = ["PREIS-Modeling - %s" % date_long(today, "en"), ""] + ["- [%s] %s | %s | evidence %s | %s" % (LVL_EN.get(r.priority_level, ""), _en(PATH_EN, r.pathogen), r.title, r.evidence_tier, r.url) for r in shown.itertuples()] + \
-            (["", "+ %d more publication%s in the dashboard." % (extra, "" if extra == 1 else "s")] if extra > 0 else []) + \
+            (["", "+ %d more publication%s %s." % (extra, "" if extra == 1 else "s", "in the dashboard" if dash else "not listed here")] if extra > 0 else []) + \
             ["", "Each item is a publication, not an outbreak or a recommendation. Rule-based classification, not validated by humans.", crit] + (["Dashboard: " + dash] if dash else [])
     return subject, body, "\n".join(lines)
 
