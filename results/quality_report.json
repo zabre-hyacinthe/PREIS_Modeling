@@ -1,30 +1,30 @@
 {
- "universe_articles": 3654,
+ "universe_articles": 3663,
  "duplicates_removed": 5,
  "v1_rows": 0,
- "v2_predictive_models": 1920,
- "v2_in_scope_infectious": 1684,
- "v2_core_africa_infectious": 1292,
+ "v2_predictive_models": 1925,
+ "v2_in_scope_infectious": 1687,
+ "v2_core_africa_infectious": 1293,
  "v1_in_v2_core": 0,
  "v1_not_in_v2_scope": 0,
- "v2_core_not_in_v1": 1292,
+ "v2_core_not_in_v1": 1293,
  "by_class": {
   "Compartimental / mécaniste": 599,
   "Apprentissage automatique / IA": 252,
-  "Séries temporelles / prévision": 212,
+  "Séries temporelles / prévision": 213,
   "Simulation / scénarios": 201,
   "Agent / individu-centré": 132,
   "Économique / décisionnel": 121,
   "Spatial / cartographie du risque": 66,
   "Régression / prédiction statistique": 48,
-  "Phylodynamique / génomique": 42,
-  "Projection de charge / tendances": 11
+  "Phylodynamique / génomique": 43,
+  "Projection de charge / tendances": 12
  },
  "by_pathogen": {
   "VIH/sida": 359,
-  "Paludisme": 295,
+  "Paludisme": 296,
   "COVID-19": 266,
-  "Tuberculose": 151,
+  "Tuberculose": 153,
   "Non précisé (infectieux générique)": 142,
   "Ebola / filovirus": 103,
   "Hépatites": 37,
@@ -38,13 +38,13 @@
   "Typhoïde": 16
  },
  "by_geo_scope": {
-  "national": 991,
+  "national": 992,
   "régional/continental": 328,
   "multi-pays": 235,
-  "mondial": 130
+  "mondial": 132
  },
  "by_year": {
-  "2026": 222,
+  "2026": 225,
   "2025": 213,
   "2024": 176,
   "2021": 169,
@@ -60,28 +60,28 @@
  },
  "input_source": "Europe PMC v3 (auteurs, preprints)",
  "review_status": {
-  "retenu (règles, non validé humain)": 1684,
-  "hors périmètre": 1151,
-  "candidat à revoir (humain)": 814
+  "retenu (règles, non validé humain)": 1687,
+  "hors périmètre": 1156,
+  "candidat à revoir (humain)": 815
  },
  "by_evidence_tier": {
-  "T2": 1070,
+  "T2": 1072,
   "T3": 536,
-  "T4": 78
+  "T4": 79
  },
  "by_realization": {
-  "non applicable": 1479,
-  "en attente (année cible future)": 165,
+  "non applicable": 1481,
+  "en attente (année cible future)": 166,
   "à vérifier (année cible atteinte)": 40
  },
  "preprints_in_scope": 0,
  "africa_led_share_core": 0.44,
  "no_african_affiliation_core": 342,
- "target_year_filled": 205,
+ "target_year_filled": 206,
  "evidence_flags_dist": {
-  "0": 975,
+  "0": 977,
   "1": 543,
-  "2": 163,
+  "2": 164,
   "3": 3
  },
  "url_filled_pct": 100.0

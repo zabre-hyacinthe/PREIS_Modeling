@@ -44,6 +44,7 @@ Arinaminpathy N,4,1,3,Tuberculose; Ebola / filovirus,Compartimental / mécaniste
 Akullian A,4,3,1,VIH/sida,Compartimental / mécaniste; Simulation / scénarios,UGA; ZAF,2020-2026
 Andrews JR,4,1,3,Helminthiases; Ebola / filovirus; Tuberculose,Économique / décisionnel; Simulation / scénarios,CIV; COD; ZAF,2015-2026
 Revill P,4,0,4,VIH/sida,Simulation / scénarios; Économique / décisionnel,ZAF|ZMB|ZWE; UGA|ZMB; CIV|CMR|MWI|ZAF|ZWE,2019-2026
+Liu Y,4,4,0,Tuberculose; Schistosomiase; COVID-19,Projection de charge / tendances; Apprentissage automatique / IA; Économique / décisionnel,TZA; ETH|GHA|NGA|ZAF,2022-2026
 Scott N,4,3,1,Hépatites; VIH/sida; Paludisme,Économique / décisionnel; Simulation / scénarios; Compartimental / mécaniste,TZA; NGA|ZAF,2018-2025
 Ochieng FO,4,2,2,Tuberculose; Paludisme,Compartimental / mécaniste,KEN,2024-2025
 Sherrard-Smith E,4,2,2,Paludisme,Compartimental / mécaniste; Agent / individu-centré; Simulation / scénarios,BFA|CIV|KEN|MOZ|TZA; BEN|BFA|TZA; UGA,2022-2025
@@ -89,7 +90,6 @@ Cohen C,3,0,3,Grippe,Simulation / scénarios; Compartimental / mécaniste,ZAF,20
 Wan Z,3,0,3,VIH/sida,Simulation / scénarios,inconnu,2023-2026
 Shaman J,3,0,3,Paludisme; COVID-19,Compartimental / mécaniste; Séries temporelles / prévision,MOZ,2022-2025
 Viboud C,3,2,1,COVID-19; Ebola / filovirus; Non précisé (infectieux générique),Séries temporelles / prévision; Compartimental / mécaniste,ZAF,2016-2025
-Liu Y,3,3,0,Schistosomiase; COVID-19; Non précisé (infectieux générique),Apprentissage automatique / IA; Économique / décisionnel; Compartimental / mécaniste,TZA; ETH|GHA|NGA|ZAF,2022-2025
 Ajelli M,3,3,0,Ebola / filovirus,Agent / individu-centré; Séries temporelles / prévision,COD|COG,2016-2025
 Chen S,3,2,1,VIH/sida; COVID-19,Apprentissage automatique / IA,inconnu,2025-2025
 Gathungu DK,3,2,1,COVID-19; VIH/sida,Compartimental / mécaniste,KEN,2020-2025
@@ -460,6 +460,8 @@ Xiang K,1,1,0,Grippe,Séries temporelles / prévision,inconnu,2026-2026
 Zhu X,1,0,1,Grippe,Séries temporelles / prévision,inconnu,2026-2026
 Wilson JP,1,1,0,Leishmaniose,Régression / prédiction statistique,SDN,2026-2026
 Guérin PJ,1,0,1,Leishmaniose,Régression / prédiction statistique,SDN,2026-2026
+Kateregga M,1,1,0,Paludisme,Séries temporelles / prévision,UGA,2026-2026
+Batte C,1,0,1,Paludisme,Séries temporelles / prévision,UGA,2026-2026
 Ramraj G,1,1,0,Non précisé (infectieux générique),Compartimental / mécaniste,inconnu,2026-2026
 Poornima T,1,0,1,Non précisé (infectieux générique),Compartimental / mécaniste,inconnu,2026-2026
 Rabiu M,1,1,0,Mpox,Compartimental / mécaniste,NGA|ZAF,2026-2026
@@ -749,6 +751,9 @@ Nyengere J,1,1,0,Non précisé (infectieux générique),Spatial / cartographie d
 Eregno FE,1,0,1,Non précisé (infectieux générique),Spatial / cartographie du risque,MWI,2026-2026
 Zhu J,1,1,0,VIH/sida,Projection de charge / tendances,inconnu,2026-2026
 Wang B,1,0,1,VIH/sida,Projection de charge / tendances,inconnu,2026-2026
+Gong W,1,0,1,Tuberculose,Projection de charge / tendances,inconnu,2026-2026
+Zhu C,1,1,0,Tuberculose,Phylodynamique / génomique,inconnu,2026-2026
+Li W,1,0,1,Tuberculose,Phylodynamique / génomique,inconnu,2026-2026
 Liyew AM,1,1,0,Non précisé (infectieux générique),Simulation / scénarios,ETH|TZA|ZMB,2025-2025
 Yaari R,1,1,0,Paludisme,Séries temporelles / prévision,MOZ,2025-2025
 Endebu T,1,1,0,VIH/sida,Apprentissage automatique / IA,ETH,2025-2025
