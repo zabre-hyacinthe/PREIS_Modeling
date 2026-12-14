@@ -1,9 +1,9 @@
 {
- "universe_articles": 3664,
+ "universe_articles": 3665,
  "duplicates_removed": 5,
  "v1_rows": 0,
- "v2_predictive_models": 1925,
- "v2_in_scope_infectious": 1687,
+ "v2_predictive_models": 1926,
+ "v2_in_scope_infectious": 1688,
  "v2_core_africa_infectious": 1293,
  "v1_in_v2_core": 0,
  "v1_not_in_v2_scope": 0,
@@ -11,7 +11,7 @@
  "by_class": {
   "Compartimental / mécaniste": 599,
   "Apprentissage automatique / IA": 252,
-  "Séries temporelles / prévision": 213,
+  "Séries temporelles / prévision": 214,
   "Simulation / scénarios": 201,
   "Agent / individu-centré": 132,
   "Économique / décisionnel": 121,
@@ -25,7 +25,7 @@
   "Paludisme": 296,
   "COVID-19": 266,
   "Tuberculose": 153,
-  "Non précisé (infectieux générique)": 142,
+  "Non précisé (infectieux générique)": 143,
   "Ebola / filovirus": 103,
   "Hépatites": 37,
   "Schistosomiase": 31,
@@ -41,10 +41,10 @@
   "national": 992,
   "régional/continental": 328,
   "multi-pays": 235,
-  "mondial": 132
+  "mondial": 133
  },
  "by_year": {
-  "2026": 225,
+  "2026": 226,
   "2025": 213,
   "2024": 176,
   "2021": 169,
@@ -60,17 +60,17 @@
  },
  "input_source": "Europe PMC v3 (auteurs, preprints)",
  "review_status": {
-  "retenu (règles, non validé humain)": 1687,
+  "retenu (règles, non validé humain)": 1688,
   "hors périmètre": 1157,
   "candidat à revoir (humain)": 815
  },
  "by_evidence_tier": {
-  "T2": 1072,
+  "T2": 1073,
   "T3": 536,
   "T4": 79
  },
  "by_realization": {
-  "non applicable": 1481,
+  "non applicable": 1482,
   "en attente (année cible future)": 166,
   "à vérifier (année cible atteinte)": 40
  },
@@ -80,7 +80,7 @@
  "target_year_filled": 206,
  "evidence_flags_dist": {
   "0": 977,
-  "1": 543,
+  "1": 544,
   "2": 164,
   "3": 3
  },
