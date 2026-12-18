@@ -1,6 +1,6 @@
 # PREIS-Modeling : sante de la surveillance
 
-Contrôle du 2026-12-18T12:21:14Z
+Contrôle du 2026-12-18T15:17:16Z
 
 - Source OMS : derniere lecture reussie il y a 0.0 h, 50 avis lus (ok).
 - Evenements actifs : 1 ; en attente de validation humaine : 1 (EVT-2026-05-BDBV-COD)
