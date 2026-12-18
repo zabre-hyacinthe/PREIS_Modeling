@@ -1,18 +1,18 @@
 {
- "universe_articles": 3666,
+ "universe_articles": 3669,
  "duplicates_removed": 5,
  "v1_rows": 0,
- "v2_predictive_models": 1926,
- "v2_in_scope_infectious": 1688,
- "v2_core_africa_infectious": 1293,
+ "v2_predictive_models": 1928,
+ "v2_in_scope_infectious": 1689,
+ "v2_core_africa_infectious": 1294,
  "v1_in_v2_core": 0,
  "v1_not_in_v2_scope": 0,
- "v2_core_not_in_v1": 1293,
+ "v2_core_not_in_v1": 1294,
  "by_class": {
   "Compartimental / mécaniste": 599,
   "Apprentissage automatique / IA": 252,
   "Séries temporelles / prévision": 214,
-  "Simulation / scénarios": 201,
+  "Simulation / scénarios": 202,
   "Agent / individu-centré": 132,
   "Économique / décisionnel": 121,
   "Spatial / cartographie du risque": 66,
@@ -21,7 +21,7 @@
   "Projection de charge / tendances": 12
  },
  "by_pathogen": {
-  "VIH/sida": 359,
+  "VIH/sida": 360,
   "Paludisme": 296,
   "COVID-19": 266,
   "Tuberculose": 153,
@@ -38,13 +38,13 @@
   "Typhoïde": 16
  },
  "by_geo_scope": {
-  "national": 992,
+  "national": 993,
   "régional/continental": 328,
   "multi-pays": 235,
   "mondial": 133
  },
  "by_year": {
-  "2026": 226,
+  "2026": 227,
   "2025": 213,
   "2024": 176,
   "2021": 169,
@@ -60,26 +60,26 @@
  },
  "input_source": "Europe PMC v3 (auteurs, preprints)",
  "review_status": {
-  "retenu (règles, non validé humain)": 1688,
-  "hors périmètre": 1158,
+  "retenu (règles, non validé humain)": 1689,
+  "hors périmètre": 1160,
   "candidat à revoir (humain)": 815
  },
  "by_evidence_tier": {
-  "T2": 1073,
+  "T2": 1074,
   "T3": 536,
   "T4": 79
  },
  "by_realization": {
   "non applicable": 1482,
-  "en attente (année cible future)": 166,
+  "en attente (année cible future)": 167,
   "à vérifier (année cible atteinte)": 40
  },
  "preprints_in_scope": 0,
  "africa_led_share_core": 0.44,
  "no_african_affiliation_core": 342,
- "target_year_filled": 206,
+ "target_year_filled": 207,
  "evidence_flags_dist": {
-  "0": 977,
+  "0": 978,
   "1": 544,
   "2": 164,
   "3": 3

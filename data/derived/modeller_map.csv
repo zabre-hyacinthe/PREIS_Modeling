@@ -13,13 +13,13 @@ Meyer-Rath G,8,1,7,VIH/sida; Tuberculose; COVID-19,Compartimental / mécaniste; 
 Dodd PJ,8,4,4,Tuberculose,Compartimental / mécaniste; Simulation / scénarios; Économique / décisionnel,ZAF; SWZ; ZMB,2016-2026
 Chowell G,8,2,6,Non précisé (infectieux générique); Ebola / filovirus; Tuberculose,Séries temporelles / prévision; Simulation / scénarios; Compartimental / mécaniste,inconnu,2016-2025
 Boily MC,7,0,7,VIH/sida,Compartimental / mécaniste,ZAF; CIV; KEN,2017-2026
+Braithwaite RS,7,0,7,VIH/sida,Compartimental / mécaniste; Économique / décisionnel; Simulation / scénarios,ZAF; SWZ; ZWE,2018-2026
 Churcher TS,7,1,6,Paludisme,Compartimental / mécaniste; Agent / individu-centré; Simulation / scénarios,BFA|CIV|KEN|MOZ|TZA; BFA; MLI|ZMB,2021-2025
 Ghani AC,7,0,7,Paludisme,Simulation / scénarios; Compartimental / mécaniste; Économique / décisionnel,NAM|ZAF; BFA|MLI; COD|COG,2015-2025
 Vickerman P,7,0,7,VIH/sida; Hépatites,Compartimental / mécaniste; Simulation / scénarios; Économique / décisionnel,ZAF; KEN; KEN|TZA,2015-2025
 Anderson RM,7,0,7,Helminthiases; Schistosomiase,Agent / individu-centré; Compartimental / mécaniste; Séries temporelles / prévision,ETH|SDN|SWZ; KEN; BEN|MWI,2016-2024
 Galvani AP,7,0,7,Ebola / filovirus; Trypanosomiase; VIH/sida,Compartimental / mécaniste; Économique / décisionnel,LBR; ZAF,2015-2019
 Glèlè Kakaï R,6,2,4,Paludisme; COVID-19,Compartimental / mécaniste; Simulation / scénarios,BEN,2020-2027
-Braithwaite RS,6,0,6,VIH/sida,Compartimental / mécaniste; Économique / décisionnel,ZAF; SWZ; ZWE,2018-2026
 Vounatsou P,6,0,6,Paludisme; Schistosomiase,Compartimental / mécaniste; Séries temporelles / prévision; Spatial / cartographie du risque,KEN; BFA; CIV|CMR|COD|COG|KEN|MLI|NGA|RWA|SEN|TGO|UGA|ZWE,2022-2026
 Maheu-Giroux M,6,3,3,VIH/sida,Compartimental / mécaniste; Simulation / scénarios; Économique / décisionnel,CIV|MOZ|MWI|ZAF; CIV; BEN|COD|COG|LSO|MWI,2017-2026
 Kong JD,6,1,5,COVID-19; Paludisme; Choléra,Compartimental / mécaniste; Séries temporelles / prévision; Agent / individu-centré,ZAF; CMR|GHA|KEN; ETH|NGA,2021-2025
@@ -756,6 +756,7 @@ Zhu C,1,1,0,Tuberculose,Phylodynamique / génomique,inconnu,2026-2026
 Li W,1,0,1,Tuberculose,Phylodynamique / génomique,inconnu,2026-2026
 Wu Y,1,1,0,Non précisé (infectieux générique),Séries temporelles / prévision,inconnu,2026-2026
 Yao J,1,0,1,Non précisé (infectieux générique),Séries temporelles / prévision,inconnu,2026-2026
+Takarinda KC,1,1,0,VIH/sida,Simulation / scénarios,ZWE,2026-2026
 Liyew AM,1,1,0,Non précisé (infectieux générique),Simulation / scénarios,ETH|TZA|ZMB,2025-2025
 Yaari R,1,1,0,Paludisme,Séries temporelles / prévision,MOZ,2025-2025
 Endebu T,1,1,0,VIH/sida,Apprentissage automatique / IA,ETH,2025-2025
