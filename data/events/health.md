@@ -1,6 +1,6 @@
 # PREIS-Modeling : sante de la surveillance
 
-Contrôle du 2026-12-21T12:22:29Z
+Contrôle du 2026-12-21T15:17:06Z
 
 - Source OMS : derniere lecture reussie il y a 0.0 h, 50 avis lus (ok).
 - Evenements actifs : 0 ; en attente de validation humaine : 0
