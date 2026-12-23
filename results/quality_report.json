@@ -1,5 +1,5 @@
 {
- "universe_articles": 3673,
+ "universe_articles": 3674,
  "duplicates_removed": 5,
  "v1_rows": 0,
  "v2_predictive_models": 1931,
@@ -61,7 +61,7 @@
  "input_source": "Europe PMC v3 (auteurs, preprints)",
  "review_status": {
   "retenu (règles, non validé humain)": 1691,
-  "hors périmètre": 1161,
+  "hors périmètre": 1162,
   "candidat à revoir (humain)": 816
  },
  "by_evidence_tier": {

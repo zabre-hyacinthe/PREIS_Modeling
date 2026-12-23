@@ -1,7 +1,7 @@
 etape,n
-"Enregistrements identifiés (Europe PMC, PubMed, 2015 à aujourd'hui, sans préprints)",3673
+"Enregistrements identifiés (Europe PMC, PubMed, 2015 à aujourd'hui, sans préprints)",3674
 Doublons retirés,5
-Enregistrements examinés,3668
+Enregistrements examinés,3669
 E2 retractée,3
 "E7 revue ou revue systématique (à part, tier T1)",239
 "E6 commentaire, éditorial, lettre, actualité",38
@@ -9,5 +9,5 @@ E9 résumé absent ou inexploitable,6
 E4 sans cadre africain,183
 E3 maladie non infectieuse,58
 E5 pas de modèle prédictif détecté,527
-Domaine ou modèle à confirmer par un humain (file de revue),923
+Domaine ou modèle à confirmer par un humain (file de revue),924
 "Études incluses (règles, non validé humain)",1691
