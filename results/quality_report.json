@@ -1,5 +1,5 @@
 {
- "universe_articles": 3675,
+ "universe_articles": 3677,
  "duplicates_removed": 5,
  "v1_rows": 0,
  "v2_predictive_models": 1932,
@@ -62,7 +62,7 @@
  "review_status": {
   "retenu (règles, non validé humain)": 1691,
   "hors périmètre": 1163,
-  "candidat à revoir (humain)": 816
+  "candidat à revoir (humain)": 818
  },
  "by_evidence_tier": {
   "T2": 1074,
