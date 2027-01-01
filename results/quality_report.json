@@ -1,8 +1,8 @@
 {
- "universe_articles": 3681,
+ "universe_articles": 3682,
  "duplicates_removed": 5,
  "v1_rows": 0,
- "v2_predictive_models": 1934,
+ "v2_predictive_models": 1935,
  "v2_in_scope_infectious": 1693,
  "v2_core_africa_infectious": 1298,
  "v1_in_v2_core": 0,
@@ -61,7 +61,7 @@
  "input_source": "Europe PMC v3 (auteurs, preprints)",
  "review_status": {
   "retenu (règles, non validé humain)": 1693,
-  "hors périmètre": 1164,
+  "hors périmètre": 1165,
   "candidat à revoir (humain)": 819
  },
  "by_evidence_tier": {
@@ -71,8 +71,8 @@
  },
  "by_realization": {
   "non applicable": 1486,
-  "en attente (année cible future)": 167,
-  "à vérifier (année cible atteinte)": 40
+  "en attente (année cible future)": 162,
+  "à vérifier (année cible atteinte)": 45
  },
  "preprints_in_scope": 0,
  "africa_led_share_core": 0.44,
